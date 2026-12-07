@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+
+        <!-- Conexión a SQLite (la URL se lee de app.properties en SessionFactoryProvider) -->
+        <property name="hibernate.connection.driver_class">org.sqlite.JDBC</property>
+
+        <!-- Dialecto -->
+        <property name="hibernate.dialect">org.hibernate.community.dialect.SQLiteDialect</property>
+
+        <!-- SQLite guarda las fechas como texto (2026-11-22): sin esto Hibernate no las puede leer -->
+        <property name="hibernate.type.java_time_use_direct_jdbc">true</property>
+
+        <!-- Consola y generación de esquema: update crea las tablas y columnas que falten -->
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+        <property name="hibernate.hbm2ddl.auto">update</property>
+        <property name="hibernate.current_session_context_class">thread</property>
+
+        <!-- Entidades -->
+        <mapping class="com.example.tracker.datos.modelo.Empresa"/>
+        <mapping class="com.example.tracker.datos.modelo.Oferta"/>
+        <mapping class="com.example.tracker.datos.modelo.Entrevista"/>
+        <mapping class="com.example.tracker.datos.modelo.Nota"/>
+        <mapping class="com.example.tracker.datos.modelo.Actividad"/>
+
+    </session-factory>
+</hibernate-configuration>
