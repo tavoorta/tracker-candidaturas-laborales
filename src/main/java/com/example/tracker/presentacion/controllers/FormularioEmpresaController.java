@@ -91,7 +91,7 @@ public class FormularioEmpresaController implements Initializable {
         empresa.setNotas(txtNotas.getText());
 
         try {
-            servicioEmpresa.guardar(empresa);
+            servicioEmpresa.guardarEmpresa(empresa);
             cerrar();
         } catch (RuntimeException e) {
             Alert alerta = new Alert(Alert.AlertType.ERROR);

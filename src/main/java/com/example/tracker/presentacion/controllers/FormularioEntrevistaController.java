@@ -104,7 +104,7 @@ public class FormularioEntrevistaController implements Initializable {
         entrevista.setNotas(txtNotas.getText());
 
         try {
-            servicioEntrevista.guardar(entrevista);
+            servicioEntrevista.guardarEntrevista(entrevista);
             cerrar();
         } catch (RuntimeException e) {
             Alert alerta = new Alert(Alert.AlertType.ERROR);

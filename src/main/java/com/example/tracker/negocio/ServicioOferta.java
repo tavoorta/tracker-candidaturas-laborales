@@ -34,7 +34,7 @@ public class ServicioOferta {
      * @param oferta candidatura con los datos del formulario
      * @throws RuntimeException si falta un campo obligatorio o el salario es negativo
      */
-    public void guardar(Oferta oferta) {
+    public void guardarOferta(Oferta oferta) {
         if (oferta.getTitulo() == null || oferta.getTitulo().isBlank()) {
             throw new RuntimeException("El título es obligatorio.");
         }
@@ -56,7 +56,7 @@ public class ServicioOferta {
             repository.save(oferta);
             sessionFactory.getCurrentSession().getTransaction().commit();
         } else {
-            Oferta guardada = buscarPorId(oferta.getOfertaId());
+            Oferta guardada = buscarOfertaPorId(oferta.getOfertaId());
             Estado anterior = guardada == null ? null : guardada.getEstado();
             sessionFactory.getCurrentSession().beginTransaction();
             repository.update(oferta);
@@ -68,7 +68,7 @@ public class ServicioOferta {
     /** Si la candidatura cambió de estado, lo deja en la actividad reciente. */
     private void registrarCambioDeEstado(Oferta oferta, Estado anterior) {
         if (anterior != null && oferta.getEstado() != anterior) {
-            servicioActividad.registrar(TipoActividad.CAMBIO_ESTADO, oferta.getEstado(),
+            servicioActividad.guardarActividad(TipoActividad.CAMBIO_ESTADO, oferta.getEstado(),
                     oferta.getTitulo() + " en " + oferta.getEmpresa().getNombre() + " pasó a " + oferta.getEstado(), oferta);
         }
     }
@@ -80,7 +80,7 @@ public class ServicioOferta {
      * @param oferta candidatura a borrar
      * @throws RuntimeException si no se indica la candidatura, no tiene id o falla el borrado
      */
-    public void borrar(Oferta oferta) {
+    public void borrarOferta(Oferta oferta) {
         if (oferta == null || oferta.getOfertaId() == null) {
             throw new RuntimeException("Debe indicar la candidatura a borrar.");
         }
@@ -88,7 +88,7 @@ public class ServicioOferta {
         sessionFactory.getCurrentSession().beginTransaction();
         Oferta guardada = repository.findById(oferta.getOfertaId()).orElse(null);
         if (guardada != null) {
-            borrarConDependencias(guardada);
+            borrarOfertaConDependencias(guardada);
         }
         sessionFactory.getCurrentSession().getTransaction().commit();
     }
@@ -100,14 +100,14 @@ public class ServicioOferta {
      *
      * @param oferta candidatura cargada en la transacción abierta
      */
-    public void borrarConDependencias(Oferta oferta) {
+    public void borrarOfertaConDependencias(Oferta oferta) {
         for (Entrevista entrevista : oferta.getEntrevistas()) {
             entrevistaRepository.deleteById(entrevista.getEntrevistaId());
         }
         for (Nota nota : oferta.getNotas()) {
             notaRepository.deleteById(nota.getNotaId());
         }
-        servicioActividad.borrarDeOferta(oferta);
+        servicioActividad.borrarActividadesDeOferta(oferta);
         repository.deleteById(oferta.getOfertaId());
     }
 
@@ -121,12 +121,12 @@ public class ServicioOferta {
      * @param hasta         fecha de postulación hasta (incluida), o {@code null}
      * @return las candidaturas que cumplen los filtros indicados, la más reciente primero
      */
-    public List<Oferta> filtrar(String estado, String empresa, String texto,
+    public List<Oferta> filtrarOfertas(String estado, String empresa, String texto,
                                 Double salarioMinimo, Double salarioMaximo,
                                 LocalDate desde, LocalDate hasta) {
         String busqueda = texto == null ? "" : texto.trim().toLowerCase();
 
-        return buscarTodas().stream()
+        return listarOfertas().stream()
                 .filter(c -> estado == null || c.getEstado().toString().equals(estado))
                 .filter(c -> empresa == null || c.getEmpresa().getNombre().equalsIgnoreCase(empresa))
                 .filter(c -> busqueda.isEmpty()
@@ -147,7 +147,7 @@ public class ServicioOferta {
      * @param nuevoEstado estado nuevo
      * @throws RuntimeException si no se indica la candidatura o el estado
      */
-    public void cambiarEstado(Oferta oferta, Estado nuevoEstado) {
+    public void cambiarEstadoOferta(Oferta oferta, Estado nuevoEstado) {
         if (oferta == null || nuevoEstado == null) {
             throw new RuntimeException("Debe indicar la candidatura y el nuevo estado.");
         }
@@ -168,7 +168,7 @@ public class ServicioOferta {
      * @param id id de la candidatura
      * @return la candidatura con ese id, o {@code null} si no existe o está borrada
      */
-    public Oferta buscarPorId(Long id) {
+    public Oferta buscarOfertaPorId(Long id) {
         Oferta oferta;
         sessionFactory.getCurrentSession().beginTransaction();
         oferta = repository.findById(id).orElse(null);
@@ -177,7 +177,7 @@ public class ServicioOferta {
     }
 
     /** Lee todas las candidaturas activas en su propia transacción. */
-    private List<Oferta> buscarTodas() {
+    private List<Oferta> listarOfertas() {
         List<Oferta> ofertas;
         sessionFactory.getCurrentSession().beginTransaction();
         ofertas = repository.findAll();
@@ -192,9 +192,9 @@ public class ServicioOferta {
      * @param hasta  fecha de postulación máxima (incluida), o {@code null} para no limitar
      * @return cuántas candidaturas cumplen las dos condiciones
      */
-    public int contar(Estado estado, LocalDate hasta) {
+    public int contarOfertas(Estado estado, LocalDate hasta) {
         int total = 0;
-        for (Oferta oferta : buscarTodas()) {
+        for (Oferta oferta : listarOfertas()) {
             boolean mismoEstado = estado == null || oferta.getEstado() == estado;
             boolean dentroDeFecha = hasta == null || !oferta.getFechaPostulacion().isAfter(hasta);
             if (mismoEstado && dentroDeFecha) {
@@ -211,9 +211,9 @@ public class ServicioOferta {
      * @param estado estado a comparar, o {@code null} para todas
      * @return el porcentaje de variación (negativo si hay menos que la semana anterior)
      */
-    public int variacionSemanal(Estado estado) {
-        int actual = contar(estado, null);
-        int semanaAnterior = contar(estado, LocalDate.now().minusWeeks(1));
+    public int calcularVariacionSemanal(Estado estado) {
+        int actual = contarOfertas(estado, null);
+        int semanaAnterior = contarOfertas(estado, LocalDate.now().minusWeeks(1));
 
         if (semanaAnterior == 0) {
             return actual == 0 ? 0 : 100;
@@ -225,8 +225,8 @@ public class ServicioOferta {
      * @param cantidad cuántas candidaturas devolver como máximo
      * @return las últimas candidaturas por fecha de postulación, la más reciente primero
      */
-    public List<Oferta> listarUltimas(int cantidad) {
-        return buscarTodas().stream()
+    public List<Oferta> listarUltimasOfertas(int cantidad) {
+        return listarOfertas().stream()
                 .sorted((a, b) -> b.getFechaPostulacion().compareTo(a.getFechaPostulacion()))
                 .limit(cantidad)
                 .toList();
@@ -240,7 +240,7 @@ public class ServicioOferta {
      * @param ascendente {@code true} de menor a mayor, {@code false} al revés
      * @return una lista nueva con las candidaturas ordenadas
      */
-    public List<Oferta> ordenar(List<Oferta> ofertas, String campo, boolean ascendente) {
+    public List<Oferta> ordenarOfertas(List<Oferta> ofertas, String campo, boolean ascendente) {
         List<Oferta> ordenadas = new ArrayList<>(ofertas);
 
         switch (campo) {
@@ -260,8 +260,8 @@ public class ServicioOferta {
     /**
      * @return los nombres de las empresas que tienen candidaturas
      */
-    public List<String> listarEmpresas() {
-        return buscarTodas().stream()
+    public List<String> listarEmpresasConOfertas() {
+        return listarOfertas().stream()
                 .map(c -> c.getEmpresa().getNombre())
                 .distinct()
                 .sorted(String.CASE_INSENSITIVE_ORDER)

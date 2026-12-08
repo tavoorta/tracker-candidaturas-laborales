@@ -27,7 +27,7 @@ public class ServicioEntrevista {
      * @param entrevista entrevista con los datos del formulario
      * @throws RuntimeException si falta un campo obligatorio
      */
-    public void guardar(Entrevista entrevista) {
+    public void guardarEntrevista(Entrevista entrevista) {
         if (entrevista.getOferta() == null) {
             throw new RuntimeException("La candidatura es obligatoria.");
         }
@@ -54,7 +54,7 @@ public class ServicioEntrevista {
      * @param oferta candidatura de la que se quieren las entrevistas
      * @return las entrevistas de esa candidatura
      */
-    public List<Entrevista> listarPorOferta(Oferta oferta) {
+    public List<Entrevista> listarEntrevistasPorOferta(Oferta oferta) {
         List<Entrevista> entrevistasDeOferta = new ArrayList<>();
         sessionFactory.getCurrentSession().beginTransaction();
         Oferta guardada = ofertaRepository.findById(oferta.getOfertaId()).orElse(null);
@@ -73,9 +73,9 @@ public class ServicioEntrevista {
      * @param cantidad cuántas entrevistas devolver como máximo
      * @return las entrevistas de hoy en adelante, la más cercana primero
      */
-    public List<Entrevista> listarProximas(int cantidad) {
+    public List<Entrevista> listarProximasEntrevistas(int cantidad) {
         LocalDate hoy = LocalDate.now();
-        return buscarTodas().stream()
+        return listarEntrevistas().stream()
                 .filter(e -> !e.getFecha().isBefore(hoy))
                 .sorted((a, b) -> a.getFecha().compareTo(b.getFecha()))
                 .limit(cantidad)
@@ -87,14 +87,14 @@ public class ServicioEntrevista {
      *
      * @param entrevista entrevista a borrar
      */
-    public void borrar(Entrevista entrevista) {
+    public void borrarEntrevista(Entrevista entrevista) {
         sessionFactory.getCurrentSession().beginTransaction();
         repository.deleteById(entrevista.getEntrevistaId());
         sessionFactory.getCurrentSession().getTransaction().commit();
     }
 
     /** Lee todas las entrevistas activas en su propia transacción. */
-    private List<Entrevista> buscarTodas() {
+    private List<Entrevista> listarEntrevistas() {
         List<Entrevista> entrevistas;
         sessionFactory.getCurrentSession().beginTransaction();
         entrevistas = repository.findAll();

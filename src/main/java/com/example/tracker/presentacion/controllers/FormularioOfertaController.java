@@ -63,7 +63,7 @@ public class FormularioOfertaController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        comboEmpresa.getItems().addAll(servicioEmpresa.listarNombres());
+        comboEmpresa.getItems().addAll(servicioEmpresa.listarNombresEmpresas());
         comboEstado.getItems().addAll(Estado.values());
         comboEstado.setValue(Estado.PENDIENTE);
         dateFecha.setValue(LocalDate.now());
@@ -100,7 +100,7 @@ public class FormularioOfertaController implements Initializable {
         }
 
         oferta.setTitulo(txtTitulo.getText());
-        oferta.setEmpresa(servicioEmpresa.buscarPorNombre(comboEmpresa.getValue()));
+        oferta.setEmpresa(servicioEmpresa.buscarEmpresaPorNombre(comboEmpresa.getValue()));
         oferta.setEstado(comboEstado.getValue());
         oferta.setFechaPostulacion(dateFecha.getValue());
         oferta.setEnlace(txtEnlace.getText());
@@ -108,7 +108,7 @@ public class FormularioOfertaController implements Initializable {
 
         try {
             oferta.setSalario(txtSalario.getText().isBlank() ? 0 : Double.parseDouble(txtSalario.getText()));
-            servicioOferta.guardar(oferta);
+            servicioOferta.guardarOferta(oferta);
             cerrar();
         } catch (NumberFormatException e) {
             mostrarError("El salario debe ser un número, por ejemplo 24000.");

@@ -125,7 +125,7 @@ public class CandidaturasController implements Initializable {
         ComboBox<Estado> comboDeLaFila = (ComboBox<Estado>) actionEvent.getSource();
 
         try {
-            servicio.cambiarEstado(oferta, comboDeLaFila.getValue());
+            servicio.cambiarEstadoOferta(oferta, comboDeLaFila.getValue());
         } catch (RuntimeException e) {
             Alert alerta = new Alert(Alert.AlertType.ERROR);
             alerta.setTitle("No se pudo cambiar el estado");
@@ -147,7 +147,7 @@ public class CandidaturasController implements Initializable {
 
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
         if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
-            servicio.borrar(oferta);
+            servicio.borrarOferta(oferta);
             cargarEmpresas();
             recargarTabla();
         }
@@ -237,7 +237,7 @@ public class CandidaturasController implements Initializable {
         String seleccionada = comboEmpresa.getValue();
 
         comboEmpresa.getItems().setAll(TODAS_LAS_EMPRESAS);
-        comboEmpresa.getItems().addAll(servicio.listarEmpresas());
+        comboEmpresa.getItems().addAll(servicio.listarEmpresasConOfertas());
 
         if (comboEmpresa.getItems().contains(seleccionada)) {
             comboEmpresa.setValue(seleccionada);
@@ -251,7 +251,7 @@ public class CandidaturasController implements Initializable {
         String estado = TODOS_LOS_ESTADOS.equals(comboEstado.getValue()) ? null : comboEstado.getValue();
         String empresa = TODAS_LAS_EMPRESAS.equals(comboEmpresa.getValue()) ? null : comboEmpresa.getValue();
 
-        ofertas = servicio.filtrar(estado, empresa, txtBuscar.getText(),
+        ofertas = servicio.filtrarOfertas(estado, empresa, txtBuscar.getText(),
                 leerSalario(txtSalarioMinimo), leerSalario(txtSalarioMaximo),
                 dateDesde.getValue(), dateHasta.getValue());
         ordenarSegunColumna();
@@ -280,7 +280,7 @@ public class CandidaturasController implements Initializable {
             campo = "salario";
         }
 
-        ofertas = servicio.ordenar(ofertas, campo, ascendente);
+        ofertas = servicio.ordenarOfertas(ofertas, campo, ascendente);
     }
 
     /** Devuelve el número escrito en el campo, o null si está vacío o no es un número. */

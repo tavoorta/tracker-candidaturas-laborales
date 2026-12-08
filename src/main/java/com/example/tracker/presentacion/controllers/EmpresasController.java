@@ -66,7 +66,7 @@ public class EmpresasController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         colNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombre()));
         colUbicacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUbicacion()));
-        colCandidaturas.setCellValueFactory(c -> new SimpleIntegerProperty(servicio.contarCandidaturas(c.getValue())));
+        colCandidaturas.setCellValueFactory(c -> new SimpleIntegerProperty(servicio.contarOfertasDeEmpresa(c.getValue())));
         colAcciones.setCellFactory(columna -> new CeldaAcciones<>(this::editarEmpresa, this::eliminarEmpresa));
 
         paginacion.currentPageIndexProperty().addListener((obs, anterior, nueva) -> mostrarPagina(nueva.intValue() + 1));
@@ -99,7 +99,7 @@ public class EmpresasController implements Initializable {
 
     private void eliminarEmpresa(ActionEvent actionEvent) {
         Empresa empresa = tablaEmpresas.getSelectionModel().getSelectedItem();
-        int candidaturas = servicio.contarCandidaturas(empresa);
+        int candidaturas = servicio.contarOfertasDeEmpresa(empresa);
 
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Eliminar empresa");
@@ -110,14 +110,14 @@ public class EmpresasController implements Initializable {
 
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
         if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
-            servicio.borrar(empresa);
+            servicio.borrarEmpresa(empresa);
             cargarEmpresas();
         }
     }
 
     /** Pide al servicio las empresas que cumplen la búsqueda, las ordena y muestra la primera página. */
     private void cargarEmpresas() {
-        empresas = servicio.listar(txtBuscar.getText());
+        empresas = servicio.filtrarEmpresas(txtBuscar.getText());
         ordenarSegunColumna();
         mostrarPagina(1);
     }
@@ -140,7 +140,7 @@ public class EmpresasController implements Initializable {
             campo = "candidaturas";
         }
 
-        empresas = servicio.ordenar(empresas, campo, ascendente);
+        empresas = servicio.ordenarEmpresas(empresas, campo, ascendente);
     }
 
     //region Paginación

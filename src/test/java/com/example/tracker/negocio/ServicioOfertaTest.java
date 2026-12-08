@@ -73,7 +73,7 @@ class ServicioOfertaTest {
     void guardarSinTituloLanzaExcepcion() {
         Oferta oferta = crearOferta(null, "", "Indra", Estado.PENDIENTE, 24000);
 
-        assertThrows(RuntimeException.class, () -> servicio.guardar(oferta));
+        assertThrows(RuntimeException.class, () -> servicio.guardarOferta(oferta));
         verify(ofertaDAO, never()).save(any());
     }
 
@@ -82,7 +82,7 @@ class ServicioOfertaTest {
         simularTransaccion();
         Oferta oferta = crearOferta(null, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000);
 
-        servicio.guardar(oferta);
+        servicio.guardarOferta(oferta);
 
         verify(ofertaDAO).save(oferta);
     }
@@ -94,7 +94,7 @@ class ServicioOfertaTest {
                 crearOferta(1L, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000),
                 crearOferta(2L, "Backend Developer", "Accenture", Estado.ENTREVISTA, 30000)));
 
-        List<Oferta> resultado = servicio.filtrar("Pendiente", null, null, null, null, null, null);
+        List<Oferta> resultado = servicio.filtrarOfertas("Pendiente", null, null, null, null, null, null);
 
         assertEquals(1, resultado.size());
         assertEquals("Desarrollador Java", resultado.get(0).getTitulo());
@@ -108,7 +108,7 @@ class ServicioOfertaTest {
                 crearOferta(2L, "QA Tester", "Indra", Estado.PENDIENTE, 18000),
                 crearOferta(3L, "Backend Developer", "Accenture", Estado.ENTREVISTA, 30000)));
 
-        List<Oferta> resultado = servicio.filtrar(null, "Indra", null, 20000.0, null, null, null);
+        List<Oferta> resultado = servicio.filtrarOfertas(null, "Indra", null, 20000.0, null, null, null);
 
         assertEquals(1, resultado.size());
         assertEquals("Desarrollador Java", resultado.get(0).getTitulo());
@@ -122,7 +122,7 @@ class ServicioOfertaTest {
                 crearOferta(2L, "QA Tester", "Indra", Estado.RECHAZADO, 18000),
                 crearOferta(3L, "Backend Developer", "Accenture", Estado.PENDIENTE, 30000)));
 
-        assertEquals(2, servicio.contar(Estado.PENDIENTE, null));
+        assertEquals(2, servicio.contarOfertas(Estado.PENDIENTE, null));
     }
 
     @Test
@@ -131,9 +131,9 @@ class ServicioOfertaTest {
         Oferta oferta = crearOferta(1L, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000);
         when(ofertaDAO.findById(1L)).thenReturn(Optional.of(oferta));
 
-        servicio.borrar(oferta);
+        servicio.borrarOferta(oferta);
 
-        verify(servicioActividad).borrarDeOferta(oferta);
+        verify(servicioActividad).borrarActividadesDeOferta(oferta);
         verify(ofertaDAO).deleteById(1L);
         verify(transaccion).commit();
     }

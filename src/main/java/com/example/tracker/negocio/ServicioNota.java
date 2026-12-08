@@ -29,7 +29,7 @@ public class ServicioNota {
      * @param texto  texto de la nota
      * @throws RuntimeException si la nota está vacía
      */
-    public void agregar(Oferta oferta, String texto) {
+    public void guardarNota(Oferta oferta, String texto) {
         if (texto == null || texto.isBlank()) {
             throw new RuntimeException("La nota no puede estar vacía.");
         }
@@ -47,7 +47,7 @@ public class ServicioNota {
      * @param oferta candidatura de la que se quieren las notas
      * @return las notas de esa candidatura
      */
-    public List<Nota> listarPorOferta(Oferta oferta) {
+    public List<Nota> listarNotasPorOferta(Oferta oferta) {
         List<Nota> notasDeOferta = new ArrayList<>();
         sessionFactory.getCurrentSession().beginTransaction();
         Oferta guardada = ofertaRepository.findById(oferta.getOfertaId()).orElse(null);
@@ -67,7 +67,7 @@ public class ServicioNota {
      *
      * @param nota nota a borrar
      */
-    public void borrar(Nota nota) {
+    public void borrarNota(Nota nota) {
         sessionFactory.getCurrentSession().beginTransaction();
         repository.deleteById(nota.getNotaId());
         sessionFactory.getCurrentSession().getTransaction().commit();

@@ -134,7 +134,7 @@ public class DetalleOfertaController implements Initializable {
     @javafx.fxml.FXML
     public void agregarNota(ActionEvent actionEvent) {
         try {
-            servicioNota.agregar(oferta, txtNuevaNota.getText());
+            servicioNota.guardarNota(oferta, txtNuevaNota.getText());
             cargarNotas();
             txtNuevaNota.clear();
         } catch (RuntimeException e) {
@@ -164,7 +164,7 @@ public class DetalleOfertaController implements Initializable {
         Entrevista entrevista = tablaEntrevistas.getSelectionModel().getSelectedItem();
 
         if (confirmarBorrado("¿Seguro que desea eliminar la " + entrevista.getTipo() + " del " + entrevista.getFecha() + "?")) {
-            servicioEntrevista.borrar(entrevista);
+            servicioEntrevista.borrarEntrevista(entrevista);
             cargarEntrevistas();
         }
     }
@@ -173,7 +173,7 @@ public class DetalleOfertaController implements Initializable {
         Nota nota = tablaNotas.getSelectionModel().getSelectedItem();
 
         if (confirmarBorrado("¿Seguro que desea eliminar la nota del " + nota.getFecha() + "?")) {
-            servicioNota.borrar(nota);
+            servicioNota.borrarNota(nota);
             cargarNotas();
         }
     }
@@ -189,11 +189,11 @@ public class DetalleOfertaController implements Initializable {
     }
 
     private void cargarNotas() {
-        tablaNotas.getItems().setAll(servicioNota.listarPorOferta(oferta));
+        tablaNotas.getItems().setAll(servicioNota.listarNotasPorOferta(oferta));
     }
 
     private void cargarEntrevistas() {
-        tablaEntrevistas.getItems().setAll(servicioEntrevista.listarPorOferta(oferta));
+        tablaEntrevistas.getItems().setAll(servicioEntrevista.listarEntrevistasPorOferta(oferta));
     }
 
     private void mostrarError(String mensaje) {

@@ -64,7 +64,7 @@ class ServicioEntrevistaTest {
         Entrevista entrevista = crearEntrevista(null, crearOferta(1L), LocalDate.now());
         entrevista.setTipo(null);
 
-        assertThrows(RuntimeException.class, () -> servicio.guardar(entrevista));
+        assertThrows(RuntimeException.class, () -> servicio.guardarEntrevista(entrevista));
         verify(entrevistaDAO, never()).save(any());
     }
 
@@ -78,7 +78,7 @@ class ServicioEntrevistaTest {
         oferta.getEntrevistas().add(borrada);
         when(ofertaDAO.findById(1L)).thenReturn(Optional.of(oferta));
 
-        List<Entrevista> resultado = servicio.listarPorOferta(oferta);
+        List<Entrevista> resultado = servicio.listarEntrevistasPorOferta(oferta);
 
         assertEquals(1, resultado.size());
         assertEquals(10L, resultado.get(0).getEntrevistaId());
@@ -92,7 +92,7 @@ class ServicioEntrevistaTest {
                 crearEntrevista(10L, oferta, LocalDate.now().minusDays(1)),
                 crearEntrevista(11L, oferta, LocalDate.now().plusDays(3))));
 
-        List<Entrevista> resultado = servicio.listarProximas(5);
+        List<Entrevista> resultado = servicio.listarProximasEntrevistas(5);
 
         assertEquals(1, resultado.size());
         assertEquals(11L, resultado.get(0).getEntrevistaId());

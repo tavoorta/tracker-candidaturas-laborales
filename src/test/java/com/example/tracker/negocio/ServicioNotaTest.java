@@ -55,7 +55,7 @@ class ServicioNotaTest {
 
     @Test
     void agregarNotaVaciaLanzaExcepcion() {
-        assertThrows(RuntimeException.class, () -> servicio.agregar(crearOferta(1L), " "));
+        assertThrows(RuntimeException.class, () -> servicio.guardarNota(crearOferta(1L), " "));
         verify(notaDAO, never()).save(any());
     }
 
@@ -67,7 +67,7 @@ class ServicioNotaTest {
         oferta.getNotas().add(new Nota(2L, oferta, LocalDate.now(), "Me llamaron", false));
         when(ofertaDAO.findById(1L)).thenReturn(Optional.of(oferta));
 
-        List<Nota> resultado = servicio.listarPorOferta(oferta);
+        List<Nota> resultado = servicio.listarNotasPorOferta(oferta);
 
         assertEquals(1, resultado.size());
         assertEquals("Enviado el CV", resultado.get(0).getContenido());

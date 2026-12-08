@@ -26,10 +26,10 @@ public class ServicioEmpresa {
      * @param texto texto a buscar en el nombre, la ubicación o el sector, o {@code null}
      * @return las empresas que lo contienen, en orden alfabético
      */
-    public List<Empresa> listar(String texto) {
+    public List<Empresa> filtrarEmpresas(String texto) {
         String busqueda = texto == null ? "" : texto.trim().toLowerCase();
 
-        return buscarTodas().stream()
+        return listarEmpresas().stream()
                 .filter(e -> busqueda.isEmpty()
                         || e.getNombre().toLowerCase().contains(busqueda)
                         || (e.getUbicacion() != null && e.getUbicacion().toLowerCase().contains(busqueda))
@@ -46,13 +46,13 @@ public class ServicioEmpresa {
      * @param ascendente {@code true} de menor a mayor, {@code false} al revés
      * @return una lista nueva con las empresas ordenadas
      */
-    public List<Empresa> ordenar(List<Empresa> empresas, String campo, boolean ascendente) {
+    public List<Empresa> ordenarEmpresas(List<Empresa> empresas, String campo, boolean ascendente) {
         List<Empresa> ordenadas = new ArrayList<>(empresas);
 
         switch (campo) {
             case "nombre" -> ordenadas.sort((a, b) -> a.getNombre().compareToIgnoreCase(b.getNombre()));
-            case "ubicacion" -> ordenadas.sort((a, b) -> textoOVacio(a.getUbicacion()).compareToIgnoreCase(textoOVacio(b.getUbicacion())));
-            case "candidaturas" -> ordenadas.sort((a, b) -> Integer.compare(contarCandidaturas(a), contarCandidaturas(b)));
+            case "ubicacion" -> ordenadas.sort((a, b) -> vacioSiEsNulo(a.getUbicacion()).compareToIgnoreCase(vacioSiEsNulo(b.getUbicacion())));
+            case "candidaturas" -> ordenadas.sort((a, b) -> Integer.compare(contarOfertasDeEmpresa(a), contarOfertasDeEmpresa(b)));
         }
 
         if (!ascendente) {
@@ -61,15 +61,15 @@ public class ServicioEmpresa {
         return ordenadas;
     }
 
-    private String textoOVacio(String texto) {
+    private String vacioSiEsNulo(String texto) {
         return texto == null ? "" : texto;
     }
 
     /**
      * @return los nombres de todas las empresas en orden alfabético
      */
-    public List<String> listarNombres() {
-        return buscarTodas().stream()
+    public List<String> listarNombresEmpresas() {
+        return listarEmpresas().stream()
                 .map(Empresa::getNombre)
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .toList();
@@ -79,8 +79,8 @@ public class ServicioEmpresa {
      * @param nombre nombre de la empresa (ignora mayúsculas/minúsculas)
      * @return la empresa con ese nombre, o {@code null} si no existe
      */
-    public Empresa buscarPorNombre(String nombre) {
-        for (Empresa empresa : buscarTodas()) {
+    public Empresa buscarEmpresaPorNombre(String nombre) {
+        for (Empresa empresa : listarEmpresas()) {
             if (empresa.getNombre().equalsIgnoreCase(nombre)) {
                 return empresa;
             }
@@ -89,7 +89,7 @@ public class ServicioEmpresa {
     }
 
     /** Lee todas las empresas activas en su propia transacción. */
-    private List<Empresa> buscarTodas() {
+    private List<Empresa> listarEmpresas() {
         List<Empresa> empresas;
         sessionFactory.getCurrentSession().beginTransaction();
         empresas = repository.findAll();
@@ -101,7 +101,7 @@ public class ServicioEmpresa {
      * @param empresa empresa a consultar
      * @return cuántas candidaturas tiene la empresa
      */
-    public int contarCandidaturas(Empresa empresa) {
+    public int contarOfertasDeEmpresa(Empresa empresa) {
         int total = 0;
         sessionFactory.getCurrentSession().beginTransaction();
         Empresa guardada = repository.findById(empresa.getEmpresaId()).orElse(null);
@@ -123,12 +123,12 @@ public class ServicioEmpresa {
      * @param empresa empresa con los datos del formulario
      * @throws RuntimeException si falta el nombre o ya existe otra empresa con ese nombre
      */
-    public void guardar(Empresa empresa) {
+    public void guardarEmpresa(Empresa empresa) {
         if (empresa.getNombre() == null || empresa.getNombre().isBlank()) {
             throw new RuntimeException("El nombre es obligatorio.");
         }
 
-        Empresa mismoNombre = buscarPorNombre(empresa.getNombre().trim());
+        Empresa mismoNombre = buscarEmpresaPorNombre(empresa.getNombre().trim());
         if (mismoNombre != null && !mismoNombre.getEmpresaId().equals(empresa.getEmpresaId())) {
             throw new RuntimeException("Ya existe una empresa con el nombre " + mismoNombre.getNombre() + ".");
         }
@@ -151,7 +151,7 @@ public class ServicioEmpresa {
      * @param empresa empresa a borrar
      * @throws RuntimeException si no se indica la empresa, no tiene id o falla el borrado
      */
-    public void borrar(Empresa empresa) {
+    public void borrarEmpresa(Empresa empresa) {
         if (empresa == null || empresa.getEmpresaId() == null) {
             throw new RuntimeException("Debe indicar la empresa a borrar.");
         }
@@ -161,7 +161,7 @@ public class ServicioEmpresa {
         if (guardada != null) {
             for (Oferta oferta : guardada.getOfertas()) {
                 if (oferta.isActive()) {
-                    servicioOferta.borrarConDependencias(oferta);
+                    servicioOferta.borrarOfertaConDependencias(oferta);
                 }
             }
             repository.deleteById(guardada.getEmpresaId());

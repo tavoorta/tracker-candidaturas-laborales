@@ -55,7 +55,7 @@ class ServicioEmpresaTest {
     void guardarSinNombreLanzaExcepcion() {
         Empresa empresa = crearEmpresa(null, "");
 
-        assertThrows(RuntimeException.class, () -> servicio.guardar(empresa));
+        assertThrows(RuntimeException.class, () -> servicio.guardarEmpresa(empresa));
         verify(empresaDAO, never()).save(any());
     }
 
@@ -65,7 +65,7 @@ class ServicioEmpresaTest {
         when(empresaDAO.findAll()).thenReturn(List.of(crearEmpresa(1L, "Indra")));
         Empresa empresa = crearEmpresa(null, "Indra");
 
-        assertThrows(RuntimeException.class, () -> servicio.guardar(empresa));
+        assertThrows(RuntimeException.class, () -> servicio.guardarEmpresa(empresa));
         verify(empresaDAO, never()).save(any());
     }
 
@@ -75,7 +75,7 @@ class ServicioEmpresaTest {
         when(empresaDAO.findAll()).thenReturn(List.of());
         Empresa empresa = crearEmpresa(null, "Everis");
 
-        servicio.guardar(empresa);
+        servicio.guardarEmpresa(empresa);
 
         verify(empresaDAO).save(empresa);
     }

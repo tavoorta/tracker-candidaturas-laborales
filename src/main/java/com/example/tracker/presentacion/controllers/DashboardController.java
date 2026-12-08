@@ -135,17 +135,17 @@ public class DashboardController implements Initializable {
         aplicarKpi(lblPendientes, lblTituloPendientes, lblVariacionPendientes, "Pendientes", Estado.PENDIENTE);
         aplicarKpi(lblRechazos, lblTituloRechazos, lblVariacionRechazos, "Rechazos", Estado.RECHAZADO);
 
-        tablaProximasEntrevistas.getItems().setAll(servicioEntrevista.listarProximas(FILAS_POR_TABLA));
-        tablaActividad.getItems().setAll(servicioActividad.listarRecientes(FILAS_POR_TABLA));
-        tablaUltimasCandidaturas.getItems().setAll(servicioOferta.listarUltimas(FILAS_POR_TABLA));
+        tablaProximasEntrevistas.getItems().setAll(servicioEntrevista.listarProximasEntrevistas(FILAS_POR_TABLA));
+        tablaActividad.getItems().setAll(servicioActividad.listarActividadesRecientes(FILAS_POR_TABLA));
+        tablaUltimasCandidaturas.getItems().setAll(servicioOferta.listarUltimasOfertas(FILAS_POR_TABLA));
     }
 
     /** Rellena una tarjeta con el total del estado y su variación respecto a la semana anterior. */
     private void aplicarKpi(Label lblValor, Label lblTitulo, Label lblVariacion, String titulo, Estado estado) {
-        lblValor.setText(String.valueOf(servicioOferta.contar(estado, null)));
+        lblValor.setText(String.valueOf(servicioOferta.contarOfertas(estado, null)));
         lblTitulo.setText(titulo);
 
-        int variacion = servicioOferta.variacionSemanal(estado);
+        int variacion = servicioOferta.calcularVariacionSemanal(estado);
         boolean subio = variacion >= 0;
         lblVariacion.setText(Math.abs(variacion) + "% " + (subio ? "más" : "menos") + " que la semana anterior");
         lblVariacion.setStyle("-fx-text-fill: " + (subio ? "#16A34A" : "#DC2626") + "; -fx-font-size: 11;");
@@ -153,7 +153,7 @@ public class DashboardController implements Initializable {
 
     private void verOfertaDeEntrevista(ActionEvent actionEvent) {
         Entrevista entrevista = tablaProximasEntrevistas.getSelectionModel().getSelectedItem();
-        abrirDetalle(servicioOferta.buscarPorId(entrevista.getOferta().getOfertaId()));
+        abrirDetalle(servicioOferta.buscarOfertaPorId(entrevista.getOferta().getOfertaId()));
     }
 
     private void verUltimaCandidatura(ActionEvent actionEvent) {
@@ -170,7 +170,7 @@ public class DashboardController implements Initializable {
         ComboBox<Estado> comboDeLaFila = (ComboBox<Estado>) actionEvent.getSource();
 
         try {
-            servicioOferta.cambiarEstado(oferta, comboDeLaFila.getValue());
+            servicioOferta.cambiarEstadoOferta(oferta, comboDeLaFila.getValue());
         } catch (RuntimeException e) {
             Alert alerta = new Alert(Alert.AlertType.ERROR);
             alerta.setTitle("No se pudo cambiar el estado");

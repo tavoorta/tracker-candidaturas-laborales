@@ -56,7 +56,7 @@ class ServicioActividadTest {
                 crearActividad(1L, ahora.minusDays(2)),
                 crearActividad(2L, ahora)));
 
-        List<Actividad> resultado = servicio.listarRecientes(5);
+        List<Actividad> resultado = servicio.listarActividadesRecientes(5);
 
         assertEquals(2L, resultado.get(0).getActividadId());
     }

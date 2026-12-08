@@ -29,7 +29,7 @@ public class ServicioActividad {
      * @param descripcion texto que se muestra en el Dashboard
      * @param oferta      candidatura relacionada, o {@code null} si no tiene
      */
-    public void registrar(TipoActividad tipo, Estado estado, String descripcion, Oferta oferta) {
+    public void guardarActividad(TipoActividad tipo, Estado estado, String descripcion, Oferta oferta) {
         Actividad actividad = new Actividad();
         actividad.setTipo(tipo);
         actividad.setEstado(estado);
@@ -48,7 +48,7 @@ public class ServicioActividad {
      *
      * @param oferta candidatura cargada en la transacción abierta
      */
-    public void borrarDeOferta(Oferta oferta) {
+    public void borrarActividadesDeOferta(Oferta oferta) {
         for (Actividad actividad : oferta.getActividades()) {
             repository.deleteById(actividad.getActividadId());
         }
@@ -58,7 +58,7 @@ public class ServicioActividad {
      * @param cantidad cuántas actividades devolver como máximo
      * @return las últimas actividades, la más reciente primero
      */
-    public List<Actividad> listarRecientes(int cantidad) {
+    public List<Actividad> listarActividadesRecientes(int cantidad) {
         List<Actividad> actividades;
         sessionFactory.getCurrentSession().beginTransaction();
         actividades = repository.findAll();
