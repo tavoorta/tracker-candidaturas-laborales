@@ -4,6 +4,9 @@ import com.example.tracker.datos.DAO.DAO;
 import com.example.tracker.datos.enums.Estado;
 import com.example.tracker.datos.enums.TipoActividad;
 import com.example.tracker.datos.modelo.Actividad;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,12 +24,24 @@ class ServicioActividadTest {
 
     @Mock
     private DAO<Actividad> actividadDAO;
+    @Mock
+    private SessionFactory sessionFactory;
+    @Mock
+    private Session session;
+    @Mock
+    private Transaction transaccion;
 
     private ServicioActividad servicio;
 
     @BeforeEach
     void setUp() {
-        servicio = new ServicioActividad(actividadDAO);
+        servicio = new ServicioActividad(actividadDAO, sessionFactory);
+    }
+
+    /** Simula la sesión y la transacción de Hibernate. */
+    private void simularTransaccion() {
+        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(session.getTransaction()).thenReturn(transaccion);
     }
 
     private Actividad crearActividad(Long id, LocalDateTime fecha) {
@@ -35,6 +50,7 @@ class ServicioActividadTest {
 
     @Test
     void listarRecientesDevuelveLaMasRecientePrimero() {
+        simularTransaccion();
         LocalDateTime ahora = LocalDateTime.now();
         when(actividadDAO.findAll()).thenReturn(List.of(
                 crearActividad(1L, ahora.minusDays(2)),

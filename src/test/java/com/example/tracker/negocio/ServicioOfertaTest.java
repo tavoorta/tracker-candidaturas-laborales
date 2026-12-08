@@ -6,16 +6,18 @@ import com.example.tracker.datos.modelo.Empresa;
 import com.example.tracker.datos.modelo.Entrevista;
 import com.example.tracker.datos.modelo.Nota;
 import com.example.tracker.datos.modelo.Oferta;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import javax.sql.DataSource;
-import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,9 +33,11 @@ class ServicioOfertaTest {
     @Mock
     private DAO<Nota> notaDAO;
     @Mock
-    private DataSource dataSource;
+    private SessionFactory sessionFactory;
     @Mock
-    private Connection conexion;
+    private Session session;
+    @Mock
+    private Transaction transaccion;
     @Mock
     private ServicioActividad servicioActividad;
 
@@ -41,7 +45,13 @@ class ServicioOfertaTest {
 
     @BeforeEach
     void setUp() {
-        servicio = new ServicioOferta(ofertaDAO, entrevistaDAO, notaDAO, dataSource, servicioActividad);
+        servicio = new ServicioOferta(ofertaDAO, entrevistaDAO, notaDAO, sessionFactory, servicioActividad);
+    }
+
+    /** Simula la sesión y la transacción de Hibernate. */
+    private void simularTransaccion() {
+        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(session.getTransaction()).thenReturn(transaccion);
     }
 
     private Oferta crearOferta(Long id, String titulo, String empresa, Estado estado, double salario) {
@@ -69,6 +79,7 @@ class ServicioOfertaTest {
 
     @Test
     void guardarOfertaNuevaLlamaASave() {
+        simularTransaccion();
         Oferta oferta = crearOferta(null, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000);
 
         servicio.guardar(oferta);
@@ -78,6 +89,7 @@ class ServicioOfertaTest {
 
     @Test
     void filtrarPorEstado() {
+        simularTransaccion();
         when(ofertaDAO.findAll()).thenReturn(List.of(
                 crearOferta(1L, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000),
                 crearOferta(2L, "Backend Developer", "Accenture", Estado.ENTREVISTA, 30000)));
@@ -90,6 +102,7 @@ class ServicioOfertaTest {
 
     @Test
     void filtrarPorEmpresaYSalarioMinimo() {
+        simularTransaccion();
         when(ofertaDAO.findAll()).thenReturn(List.of(
                 crearOferta(1L, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000),
                 crearOferta(2L, "QA Tester", "Indra", Estado.PENDIENTE, 18000),
@@ -103,6 +116,7 @@ class ServicioOfertaTest {
 
     @Test
     void contarPorEstado() {
+        simularTransaccion();
         when(ofertaDAO.findAll()).thenReturn(List.of(
                 crearOferta(1L, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000),
                 crearOferta(2L, "QA Tester", "Indra", Estado.RECHAZADO, 18000),
@@ -112,13 +126,15 @@ class ServicioOfertaTest {
     }
 
     @Test
-    void borrarHaceCommitDeLaTransaccion() throws Exception {
+    void borrarHaceCommitDeLaTransaccion() {
+        simularTransaccion();
         Oferta oferta = crearOferta(1L, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000);
-        when(dataSource.getConnection()).thenReturn(conexion);
+        when(ofertaDAO.findById(1L)).thenReturn(Optional.of(oferta));
 
         servicio.borrar(oferta);
 
-        verify(ofertaDAO).deleteById(conexion, 1L);
-        verify(conexion).commit();
+        verify(servicioActividad).borrarDeOferta(oferta);
+        verify(ofertaDAO).deleteById(1L);
+        verify(transaccion).commit();
     }
 }

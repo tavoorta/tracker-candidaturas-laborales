@@ -5,6 +5,9 @@ import com.example.tracker.datos.enums.Estado;
 import com.example.tracker.datos.enums.TipoEntrevista;
 import com.example.tracker.datos.modelo.Entrevista;
 import com.example.tracker.datos.modelo.Oferta;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -23,12 +27,26 @@ class ServicioEntrevistaTest {
 
     @Mock
     private DAO<Entrevista> entrevistaDAO;
+    @Mock
+    private DAO<Oferta> ofertaDAO;
+    @Mock
+    private SessionFactory sessionFactory;
+    @Mock
+    private Session session;
+    @Mock
+    private Transaction transaccion;
 
     private ServicioEntrevista servicio;
 
     @BeforeEach
     void setUp() {
-        servicio = new ServicioEntrevista(entrevistaDAO);
+        servicio = new ServicioEntrevista(entrevistaDAO, ofertaDAO, sessionFactory);
+    }
+
+    /** Simula la sesión y la transacción de Hibernate. */
+    private void simularTransaccion() {
+        when(sessionFactory.getCurrentSession()).thenReturn(session);
+        when(session.getTransaction()).thenReturn(transaccion);
     }
 
     private Oferta crearOferta(Long id) {
@@ -51,14 +69,16 @@ class ServicioEntrevistaTest {
     }
 
     @Test
-    void listarPorOfertaDevuelveSoloLasDeEsaOferta() {
-        Oferta oferta1 = crearOferta(1L);
-        Oferta oferta2 = crearOferta(2L);
-        when(entrevistaDAO.findAll()).thenReturn(List.of(
-                crearEntrevista(10L, oferta1, LocalDate.now()),
-                crearEntrevista(11L, oferta2, LocalDate.now())));
+    void listarPorOfertaDevuelveSoloLasActivas() {
+        simularTransaccion();
+        Oferta oferta = crearOferta(1L);
+        Entrevista borrada = crearEntrevista(11L, oferta, LocalDate.now());
+        borrada.setActive(false);
+        oferta.getEntrevistas().add(crearEntrevista(10L, oferta, LocalDate.now()));
+        oferta.getEntrevistas().add(borrada);
+        when(ofertaDAO.findById(1L)).thenReturn(Optional.of(oferta));
 
-        List<Entrevista> resultado = servicio.listarPorOferta(oferta1);
+        List<Entrevista> resultado = servicio.listarPorOferta(oferta);
 
         assertEquals(1, resultado.size());
         assertEquals(10L, resultado.get(0).getEntrevistaId());
@@ -66,6 +86,7 @@ class ServicioEntrevistaTest {
 
     @Test
     void listarProximasNoIncluyeLasPasadas() {
+        simularTransaccion();
         Oferta oferta = crearOferta(1L);
         when(entrevistaDAO.findAll()).thenReturn(List.of(
                 crearEntrevista(10L, oferta, LocalDate.now().minusDays(1)),
