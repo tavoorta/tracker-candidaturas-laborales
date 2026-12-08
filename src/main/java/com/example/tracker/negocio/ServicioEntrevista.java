@@ -4,19 +4,22 @@ import com.example.tracker.datos.DAO.DAO;
 import com.example.tracker.datos.modelo.Entrevista;
 import com.example.tracker.datos.modelo.Oferta;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.SessionFactory;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lógica de negocio de las entrevistas. No sabe de dónde vienen los datos,
- * eso lo resuelve {@link DAO}.
+ * Lógica de negocio de las entrevistas. No sabe de dónde vienen los datos, eso lo resuelve
+ * {@link DAO}; el servicio abre y cierra la transacción en la que trabaja el DAO.
  */
 @RequiredArgsConstructor
 public class ServicioEntrevista {
 
     private final DAO<Entrevista> repository;
+    private final DAO<Oferta> ofertaRepository;
+    private final SessionFactory sessionFactory;
 
     /**
      * Valida la entrevista y la guarda: si no tiene id la crea, si tiene id la actualiza.
@@ -38,11 +41,13 @@ public class ServicioEntrevista {
             throw new RuntimeException("El resultado de la entrevista es obligatorio.");
         }
 
+        sessionFactory.getCurrentSession().beginTransaction();
         if (entrevista.getEntrevistaId() == null) {
             repository.save(entrevista);
         } else {
             repository.update(entrevista);
         }
+        sessionFactory.getCurrentSession().getTransaction().commit();
     }
 
     /**
@@ -51,11 +56,16 @@ public class ServicioEntrevista {
      */
     public List<Entrevista> listarPorOferta(Oferta oferta) {
         List<Entrevista> entrevistasDeOferta = new ArrayList<>();
-        for (Entrevista entrevista : repository.findAll()) {
-            if (entrevista.getOferta().getOfertaId().equals(oferta.getOfertaId())) {
-                entrevistasDeOferta.add(entrevista);
+        sessionFactory.getCurrentSession().beginTransaction();
+        Oferta guardada = ofertaRepository.findById(oferta.getOfertaId()).orElse(null);
+        if (guardada != null) {
+            for (Entrevista entrevista : guardada.getEntrevistas()) {
+                if (entrevista.isActive()) {
+                    entrevistasDeOferta.add(entrevista);
+                }
             }
         }
+        sessionFactory.getCurrentSession().getTransaction().commit();
         return entrevistasDeOferta;
     }
 
@@ -65,7 +75,7 @@ public class ServicioEntrevista {
      */
     public List<Entrevista> listarProximas(int cantidad) {
         LocalDate hoy = LocalDate.now();
-        return repository.findAll().stream()
+        return buscarTodas().stream()
                 .filter(e -> !e.getFecha().isBefore(hoy))
                 .sorted((a, b) -> a.getFecha().compareTo(b.getFecha()))
                 .limit(cantidad)
@@ -78,6 +88,17 @@ public class ServicioEntrevista {
      * @param entrevista entrevista a borrar
      */
     public void borrar(Entrevista entrevista) {
+        sessionFactory.getCurrentSession().beginTransaction();
         repository.deleteById(entrevista.getEntrevistaId());
+        sessionFactory.getCurrentSession().getTransaction().commit();
+    }
+
+    /** Lee todas las entrevistas activas en su propia transacción. */
+    private List<Entrevista> buscarTodas() {
+        List<Entrevista> entrevistas;
+        sessionFactory.getCurrentSession().beginTransaction();
+        entrevistas = repository.findAll();
+        sessionFactory.getCurrentSession().getTransaction().commit();
+        return entrevistas;
     }
 }

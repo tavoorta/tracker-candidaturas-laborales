@@ -1,6 +1,5 @@
 package com.example.tracker.datos.DAO;
 
-import java.sql.Connection;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,17 +37,9 @@ public interface DAO<T> {
     void update(T entity);
 
     /**
-     * Borrado lógico: marca el registro con Active = 0.
+     * Borrado lógico: marca el registro como no activo.
      *
      * @param id id del registro
      */
     void deleteById(Long id);
-
-    /**
-     * Borrado lógico usando la conexión de una transacción ya abierta.
-     *
-     * @param conn conexión de la transacción
-     * @param id   id del registro
-     */
-    void deleteById(Connection conn, Long id);
 }
