@@ -3,15 +3,12 @@ package com.example.tracker.negocio;
 import com.example.tracker.datos.DAO.DAO;
 import com.example.tracker.datos.enums.Estado;
 import com.example.tracker.datos.enums.TipoActividad;
-import com.example.tracker.datos.modelo.Empresa;
 import com.example.tracker.datos.modelo.Entrevista;
 import com.example.tracker.datos.modelo.Nota;
 import com.example.tracker.datos.modelo.Oferta;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.SessionFactory;
 
-import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,7 +16,8 @@ import java.util.List;
 
 /**
  * Lógica de negocio de las candidaturas: validaciones, filtros, orden, estadísticas y
- * borrado en transacción. No sabe de dónde vienen los datos, eso lo resuelve {@link DAO}.
+ * borrado en transacción. No sabe de dónde vienen los datos, eso lo resuelve {@link DAO};
+ * el servicio abre y cierra la transacción en la que trabaja el DAO.
  */
 @RequiredArgsConstructor
 public class ServicioOferta {
@@ -27,7 +25,7 @@ public class ServicioOferta {
     private final DAO<Oferta> repository;
     private final DAO<Entrevista> entrevistaRepository;
     private final DAO<Nota> notaRepository;
-    private final DataSource dataSource;
+    private final SessionFactory sessionFactory;
     private final ServicioActividad servicioActividad;
 
     /**
@@ -54,11 +52,15 @@ public class ServicioOferta {
         }
 
         if (oferta.getOfertaId() == null) {
+            sessionFactory.getCurrentSession().beginTransaction();
             repository.save(oferta);
+            sessionFactory.getCurrentSession().getTransaction().commit();
         } else {
             Oferta guardada = buscarPorId(oferta.getOfertaId());
             Estado anterior = guardada == null ? null : guardada.getEstado();
+            sessionFactory.getCurrentSession().beginTransaction();
             repository.update(oferta);
+            sessionFactory.getCurrentSession().getTransaction().commit();
             registrarCambioDeEstado(oferta, anterior);
         }
     }
@@ -72,7 +74,7 @@ public class ServicioOferta {
     }
 
     /**
-     * Borra una candidatura junto con sus entrevistas y sus notas en una sola
+     * Borra una candidatura junto con sus entrevistas, sus notas y su actividad en una sola
      * transacción: o se borra todo, o no se borra nada (borrado lógico, Active = 0).
      *
      * @param oferta candidatura a borrar
@@ -83,55 +85,30 @@ public class ServicioOferta {
             throw new RuntimeException("Debe indicar la candidatura a borrar.");
         }
 
-        try (Connection conn = dataSource.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                borrarConDependencias(conn, oferta);
-                conn.commit();
-            } catch (RuntimeException e) {
-                conn.rollback();
-                throw e;
-            } finally {
-                conn.setAutoCommit(true);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        sessionFactory.getCurrentSession().beginTransaction();
+        Oferta guardada = repository.findById(oferta.getOfertaId()).orElse(null);
+        if (guardada != null) {
+            borrarConDependencias(guardada);
         }
+        sessionFactory.getCurrentSession().getTransaction().commit();
     }
 
     /**
-     * Marca como borradas la candidatura, sus entrevistas y sus notas usando la conexión
-     * de una transacción ya abierta (no hace commit: lo hace quien abrió la transacción).
+     * Marca como borradas la candidatura, sus entrevistas, sus notas y su actividad, recorriendo
+     * sus relaciones. Se llama dentro de una transacción ya abierta y con la candidatura cargada
+     * en ella (no hace commit: lo hace quien abrió la transacción).
      *
-     * @param conn   conexión de la transacción
-     * @param oferta candidatura a borrar
+     * @param oferta candidatura cargada en la transacción abierta
      */
-    public void borrarConDependencias(Connection conn, Oferta oferta) {
-        for (Entrevista entrevista : entrevistaRepository.findAll()) {
-            if (entrevista.getOferta().getOfertaId().equals(oferta.getOfertaId())) {
-                entrevistaRepository.deleteById(conn, entrevista.getEntrevistaId());
-            }
+    public void borrarConDependencias(Oferta oferta) {
+        for (Entrevista entrevista : oferta.getEntrevistas()) {
+            entrevistaRepository.deleteById(entrevista.getEntrevistaId());
         }
-        for (Nota nota : notaRepository.findAll()) {
-            if (nota.getOferta().getOfertaId().equals(oferta.getOfertaId())) {
-                notaRepository.deleteById(conn, nota.getNotaId());
-            }
+        for (Nota nota : oferta.getNotas()) {
+            notaRepository.deleteById(nota.getNotaId());
         }
-        repository.deleteById(conn, oferta.getOfertaId());
-    }
-
-    /**
-     * @param empresa empresa de la que se quieren las candidaturas
-     * @return las candidaturas de esa empresa
-     */
-    public List<Oferta> listarPorEmpresa(Empresa empresa) {
-        List<Oferta> ofertasDeEmpresa = new ArrayList<>();
-        for (Oferta oferta : repository.findAll()) {
-            if (oferta.getEmpresa().getEmpresaId().equals(empresa.getEmpresaId())) {
-                ofertasDeEmpresa.add(oferta);
-            }
-        }
-        return ofertasDeEmpresa;
+        servicioActividad.borrarDeOferta(oferta);
+        repository.deleteById(oferta.getOfertaId());
     }
 
     /**
@@ -149,7 +126,7 @@ public class ServicioOferta {
                                 LocalDate desde, LocalDate hasta) {
         String busqueda = texto == null ? "" : texto.trim().toLowerCase();
 
-        return repository.findAll().stream()
+        return buscarTodas().stream()
                 .filter(c -> estado == null || c.getEstado().toString().equals(estado))
                 .filter(c -> empresa == null || c.getEmpresa().getNombre().equalsIgnoreCase(empresa))
                 .filter(c -> busqueda.isEmpty()
@@ -177,7 +154,9 @@ public class ServicioOferta {
         Estado anterior = oferta.getEstado();
         oferta.setEstado(nuevoEstado);
         try {
+            sessionFactory.getCurrentSession().beginTransaction();
             repository.update(oferta);
+            sessionFactory.getCurrentSession().getTransaction().commit();
         } catch (RuntimeException e) {
             oferta.setEstado(anterior);
             throw e;
@@ -190,7 +169,20 @@ public class ServicioOferta {
      * @return la candidatura con ese id, o {@code null} si no existe o está borrada
      */
     public Oferta buscarPorId(Long id) {
-        return repository.findById(id).orElse(null);
+        Oferta oferta;
+        sessionFactory.getCurrentSession().beginTransaction();
+        oferta = repository.findById(id).orElse(null);
+        sessionFactory.getCurrentSession().getTransaction().commit();
+        return oferta;
+    }
+
+    /** Lee todas las candidaturas activas en su propia transacción. */
+    private List<Oferta> buscarTodas() {
+        List<Oferta> ofertas;
+        sessionFactory.getCurrentSession().beginTransaction();
+        ofertas = repository.findAll();
+        sessionFactory.getCurrentSession().getTransaction().commit();
+        return ofertas;
     }
 
     /**
@@ -202,7 +194,7 @@ public class ServicioOferta {
      */
     public int contar(Estado estado, LocalDate hasta) {
         int total = 0;
-        for (Oferta oferta : repository.findAll()) {
+        for (Oferta oferta : buscarTodas()) {
             boolean mismoEstado = estado == null || oferta.getEstado() == estado;
             boolean dentroDeFecha = hasta == null || !oferta.getFechaPostulacion().isAfter(hasta);
             if (mismoEstado && dentroDeFecha) {
@@ -234,7 +226,7 @@ public class ServicioOferta {
      * @return las últimas candidaturas por fecha de postulación, la más reciente primero
      */
     public List<Oferta> listarUltimas(int cantidad) {
-        return repository.findAll().stream()
+        return buscarTodas().stream()
                 .sorted((a, b) -> b.getFechaPostulacion().compareTo(a.getFechaPostulacion()))
                 .limit(cantidad)
                 .toList();
@@ -269,7 +261,7 @@ public class ServicioOferta {
      * @return los nombres de las empresas que tienen candidaturas
      */
     public List<String> listarEmpresas() {
-        return repository.findAll().stream()
+        return buscarTodas().stream()
                 .map(c -> c.getEmpresa().getNombre())
                 .distinct()
                 .sorted(String.CASE_INSENSITIVE_ORDER)

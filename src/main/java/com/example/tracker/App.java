@@ -4,9 +4,8 @@ import com.example.tracker.datos.DAO.EmpresaDAO;
 import com.example.tracker.datos.DAO.EntrevistaDAO;
 import com.example.tracker.datos.DAO.NotaDAO;
 import com.example.tracker.datos.DAO.OfertaDAO;
-import com.example.tracker.datos.data.DataSourceFactory;
 import com.example.tracker.datos.data.ImportadorCsv;
-import com.example.tracker.datos.data.InicializadorBaseDatos;
+import com.example.tracker.datos.data.SessionFactoryProvider;
 import com.example.tracker.negocio.ServicioActividad;
 import com.example.tracker.negocio.ServicioEmpresa;
 import com.example.tracker.negocio.ServicioEntrevista;
@@ -14,35 +13,34 @@ import com.example.tracker.negocio.ServicioNota;
 import com.example.tracker.negocio.ServicioOferta;
 import javafx.application.Application;
 import javafx.stage.Stage;
-import javax.sql.DataSource;
+import org.hibernate.SessionFactory;
 
 /**
- * Arranque de la aplicación: crea la conexión, las tablas, los DAO y los servicios,
- * carga los datos iniciales y abre el inicio de sesión.
+ * Arranque de la aplicación: crea la conexión de Hibernate y crea las tablas,
+ * los DAO y los servicios, carga los datos iniciales y abre el inicio de sesión.
  */
 public class App extends Application {
 
     @Override
     public void start(Stage stage) {
 
-        DataSource dataSource = DataSourceFactory.getDataSource();
-        InicializadorBaseDatos.initialize(dataSource);
+        SessionFactory sessionFactory = SessionFactoryProvider.getSessionFactory();
 
-        OfertaDAO ofertaDAO = new OfertaDAO(dataSource);
-        EmpresaDAO empresaDAO = new EmpresaDAO(dataSource);
-        EntrevistaDAO entrevistaDAO = new EntrevistaDAO(dataSource);
-        NotaDAO notaDAO = new NotaDAO(dataSource);
-        ActividadDAO actividadDAO = new ActividadDAO(dataSource);
-        new ImportadorCsv(empresaDAO, ofertaDAO, notaDAO).importar("empresas.csv", "candidaturas.csv");
+        OfertaDAO ofertaDAO = new OfertaDAO(sessionFactory);
+        EmpresaDAO empresaDAO = new EmpresaDAO(sessionFactory);
+        EntrevistaDAO entrevistaDAO = new EntrevistaDAO(sessionFactory);
+        NotaDAO notaDAO = new NotaDAO(sessionFactory);
+        ActividadDAO actividadDAO = new ActividadDAO(sessionFactory);
+        new ImportadorCsv(empresaDAO, ofertaDAO, notaDAO, sessionFactory).importar("empresas.csv", "candidaturas.csv");
 
         SceneNavigator.setStage(stage);
-        ServicioActividad servicioActividad = new ServicioActividad(actividadDAO);
-        ServicioOferta servicioOferta = new ServicioOferta(ofertaDAO, entrevistaDAO, notaDAO, dataSource, servicioActividad);
+        ServicioActividad servicioActividad = new ServicioActividad(actividadDAO, sessionFactory);
+        ServicioOferta servicioOferta = new ServicioOferta(ofertaDAO, entrevistaDAO, notaDAO, sessionFactory, servicioActividad);
         SceneNavigator.setServicioActividad(servicioActividad);
         SceneNavigator.setServicioOferta(servicioOferta);
-        SceneNavigator.setServicioEmpresa(new ServicioEmpresa(empresaDAO, servicioOferta, dataSource));
-        SceneNavigator.setServicioEntrevista(new ServicioEntrevista(entrevistaDAO));
-        SceneNavigator.setServicioNota(new ServicioNota(notaDAO));
+        SceneNavigator.setServicioEmpresa(new ServicioEmpresa(empresaDAO, servicioOferta, sessionFactory));
+        SceneNavigator.setServicioEntrevista(new ServicioEntrevista(entrevistaDAO, ofertaDAO, sessionFactory));
+        SceneNavigator.setServicioNota(new ServicioNota(notaDAO, ofertaDAO, sessionFactory));
 
         SceneNavigator.navigateToInjection("login-view.fxml", "MentorIA - Iniciar sesión");
         stage.show();
