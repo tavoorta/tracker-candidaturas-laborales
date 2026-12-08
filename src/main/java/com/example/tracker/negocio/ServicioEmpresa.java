@@ -4,25 +4,23 @@ import com.example.tracker.datos.DAO.DAO;
 import com.example.tracker.datos.modelo.Empresa;
 import com.example.tracker.datos.modelo.Oferta;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.SessionFactory;
 
-import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Lógica de negocio de las empresas. No sabe de dónde vienen los datos,
- * eso lo resuelve {@link DAO}.
+ * Lógica de negocio de las empresas. No sabe de dónde vienen los datos, eso lo resuelve
+ * {@link DAO}; el servicio abre y cierra la transacción en la que trabaja el DAO.
  */
 @RequiredArgsConstructor
 public class ServicioEmpresa {
 
     private final DAO<Empresa> repository;
     private final ServicioOferta servicioOferta;
-    private final DataSource dataSource;
+    private final SessionFactory sessionFactory;
 
     /**
      * @param texto texto a buscar en el nombre, la ubicación o el sector, o {@code null}
@@ -31,7 +29,7 @@ public class ServicioEmpresa {
     public List<Empresa> listar(String texto) {
         String busqueda = texto == null ? "" : texto.trim().toLowerCase();
 
-        return repository.findAll().stream()
+        return buscarTodas().stream()
                 .filter(e -> busqueda.isEmpty()
                         || e.getNombre().toLowerCase().contains(busqueda)
                         || (e.getUbicacion() != null && e.getUbicacion().toLowerCase().contains(busqueda))
@@ -71,7 +69,7 @@ public class ServicioEmpresa {
      * @return los nombres de todas las empresas en orden alfabético
      */
     public List<String> listarNombres() {
-        return repository.findAll().stream()
+        return buscarTodas().stream()
                 .map(Empresa::getNombre)
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .toList();
@@ -82,7 +80,7 @@ public class ServicioEmpresa {
      * @return la empresa con ese nombre, o {@code null} si no existe
      */
     public Empresa buscarPorNombre(String nombre) {
-        for (Empresa empresa : repository.findAll()) {
+        for (Empresa empresa : buscarTodas()) {
             if (empresa.getNombre().equalsIgnoreCase(nombre)) {
                 return empresa;
             }
@@ -90,12 +88,32 @@ public class ServicioEmpresa {
         return null;
     }
 
+    /** Lee todas las empresas activas en su propia transacción. */
+    private List<Empresa> buscarTodas() {
+        List<Empresa> empresas;
+        sessionFactory.getCurrentSession().beginTransaction();
+        empresas = repository.findAll();
+        sessionFactory.getCurrentSession().getTransaction().commit();
+        return empresas;
+    }
+
     /**
      * @param empresa empresa a consultar
      * @return cuántas candidaturas tiene la empresa
      */
     public int contarCandidaturas(Empresa empresa) {
-        return servicioOferta.listarPorEmpresa(empresa).size();
+        int total = 0;
+        sessionFactory.getCurrentSession().beginTransaction();
+        Empresa guardada = repository.findById(empresa.getEmpresaId()).orElse(null);
+        if (guardada != null) {
+            for (Oferta oferta : guardada.getOfertas()) {
+                if (oferta.isActive()) {
+                    total++;
+                }
+            }
+        }
+        sessionFactory.getCurrentSession().getTransaction().commit();
+        return total;
     }
 
     /**
@@ -116,17 +134,19 @@ public class ServicioEmpresa {
         }
 
         empresa.setNombre(empresa.getNombre().trim());
+        sessionFactory.getCurrentSession().beginTransaction();
         if (empresa.getEmpresaId() == null) {
             empresa.setFechaRegistro(LocalDate.now());
             repository.save(empresa);
         } else {
             repository.update(empresa);
         }
+        sessionFactory.getCurrentSession().getTransaction().commit();
     }
 
     /**
      * Borra una empresa junto con sus candidaturas (y las entrevistas y notas de cada una)
-     * en una sola transacción: o se borra todo, o no se borra nada (borrado lógico, Active = 0).
+     * en una sola transacción: o se borra todo, o no se borra nada (borrado lógico).
      *
      * @param empresa empresa a borrar
      * @throws RuntimeException si no se indica la empresa, no tiene id o falla el borrado
@@ -136,25 +156,16 @@ public class ServicioEmpresa {
             throw new RuntimeException("Debe indicar la empresa a borrar.");
         }
 
-        List<Oferta> ofertasDeEmpresa = servicioOferta.listarPorEmpresa(empresa);
-
-        try (Connection conn = dataSource.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                for (Oferta oferta : ofertasDeEmpresa) {
-                    servicioOferta.borrarConDependencias(conn, oferta);
+        sessionFactory.getCurrentSession().beginTransaction();
+        Empresa guardada = repository.findById(empresa.getEmpresaId()).orElse(null);
+        if (guardada != null) {
+            for (Oferta oferta : guardada.getOfertas()) {
+                if (oferta.isActive()) {
+                    servicioOferta.borrarConDependencias(oferta);
                 }
-                repository.deleteById(conn, empresa.getEmpresaId());
-
-                conn.commit();
-            } catch (RuntimeException e) {
-                conn.rollback();
-                throw e;
-            } finally {
-                conn.setAutoCommit(true);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            repository.deleteById(guardada.getEmpresaId());
         }
+        sessionFactory.getCurrentSession().getTransaction().commit();
     }
 }
