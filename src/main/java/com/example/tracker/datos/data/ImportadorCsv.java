@@ -7,6 +7,7 @@ import com.example.tracker.datos.enums.Estado;
 import com.example.tracker.datos.modelo.Empresa;
 import com.example.tracker.datos.modelo.Nota;
 import com.example.tracker.datos.modelo.Oferta;
+import org.hibernate.SessionFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -29,26 +30,31 @@ public class ImportadorCsv {
     private final EmpresaDAO empresaDAO;
     private final OfertaDAO ofertaDAO;
     private final NotaDAO notaDAO;
+    private final SessionFactory sessionFactory;
 
     /**
-     * @param empresaDAO acceso a la tabla EMPRESA
-     * @param ofertaDAO  acceso a la tabla OFERTA
-     * @param notaDAO   acceso a la tabla NOTA
+     * @param empresaDAO     acceso a la tabla EMPRESA
+     * @param ofertaDAO      acceso a la tabla OFERTA
+     * @param notaDAO        acceso a la tabla NOTA
+     * @param sessionFactory fábrica de sesiones de Hibernate, para abrir la transacción
      */
-    public ImportadorCsv(EmpresaDAO empresaDAO, OfertaDAO ofertaDAO, NotaDAO notaDAO) {
+    public ImportadorCsv(EmpresaDAO empresaDAO, OfertaDAO ofertaDAO, NotaDAO notaDAO, SessionFactory sessionFactory) {
         this.empresaDAO = empresaDAO;
         this.ofertaDAO = ofertaDAO;
         this.notaDAO = notaDAO;
+        this.sessionFactory = sessionFactory;
     }
 
     /**
      * Importa primero las empresas y después las ofertas, para que cada oferta
      * encuentre su empresa ya guardada. Si una tabla ya tiene datos, no la toca.
+     * Todo se hace en una sola transacción.
      *
      * @param rutaEmpresas ruta del CSV de empresas
      * @param rutaOfertas  ruta del CSV de candidaturas
      */
     public void importar(String rutaEmpresas, String rutaOfertas) {
+        sessionFactory.getCurrentSession().beginTransaction();
 
         if (empresaDAO.tablaVacia()) {
             for (Empresa empresa : leerEmpresas(rutaEmpresas)) {
@@ -57,7 +63,7 @@ public class ImportadorCsv {
         }
 
         if (ofertaDAO.tablaVacia()) {
-            List<Empresa> empresas = empresaDAO.findAll();
+            List<Empresa> empresas = new ArrayList<>(empresaDAO.findAll());
 
             for (String linea : leerLineas(rutaOfertas, "titulo;")) {
                 Oferta oferta = crearOfertaDeString(linea);
@@ -75,10 +81,16 @@ public class ImportadorCsv {
 
                 String textoNota = linea.split(";", -1)[7];
                 if (!textoNota.isBlank()) {
-                    notaDAO.save(new Nota(null, oferta, oferta.getFechaPostulacion(), textoNota, true));
+                    Nota nota = new Nota();
+                    nota.setOferta(oferta);
+                    nota.setFecha(oferta.getFechaPostulacion());
+                    nota.setContenido(textoNota);
+                    notaDAO.save(nota);
                 }
             }
         }
+
+        sessionFactory.getCurrentSession().getTransaction().commit();
     }
 
     private Empresa buscarEmpresa(List<Empresa> empresas, String nombre) {
