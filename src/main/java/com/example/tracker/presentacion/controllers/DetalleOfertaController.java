@@ -109,7 +109,7 @@ public class DetalleOfertaController implements Initializable {
         colAccionesEntrevista.setCellFactory(columna -> new CeldaAcciones<>(this::editarEntrevista, this::eliminarEntrevista));
 
         colFechaNota.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFecha().toString()));
-        colTextoNota.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTexto()));
+        colTextoNota.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getContenido()));
         colAccionesNota.setCellFactory(columna -> new CeldaAcciones<>("/images/icon-eliminar.png", this::eliminarNota));
 
         cargarNotas();
