@@ -105,7 +105,7 @@
             </TableView>
         </VBox>
 
-        <!-- Tarjeta de contactos (datos de ejemplo por ahora hasta V3) -->
+        <!-- Tarjeta de contactos de la empresa de la candidatura -->
         <VBox spacing="12.0" GridPane.columnIndex="1" GridPane.rowIndex="0"
               style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;">
             <padding>
@@ -113,30 +113,14 @@
             </padding>
             <HBox alignment="CENTER_LEFT">
                 <Label text="Contactos" style="-fx-font-weight: bold;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                <Button mnemonicParsing="false" text="+"/>
+                <Button mnemonicParsing="false" onAction="#nuevoContacto" text="+"/>
             </HBox>
-            <!-- Contacto con su icono -->
-            <HBox spacing="10.0">
-                <ImageView fitHeight="20.0" fitWidth="20.0" preserveRatio="true">
-                    <Image url="@../images/icon-actividad-contacto.png"/>
-                </ImageView>
-                <VBox spacing="2.0">
-                    <Label text="Cristina Canobra - Jefa administrativa" style="-fx-font-weight: bold;"/>
-                    <Label text="Teléfono: 602123456"/>
-                    <Label text="Mail: cristina@cristina.com"/>
-                </VBox>
-            </HBox>
-            <!-- Contacto con su icono -->
-            <HBox spacing="10.0">
-                <ImageView fitHeight="20.0" fitWidth="20.0" preserveRatio="true">
-                    <Image url="@../images/icon-actividad-contacto.png"/>
-                </ImageView>
-                <VBox spacing="2.0">
-                    <Label text="Adrián Bustelo - Jefe de Ventas" style="-fx-font-weight: bold;"/>
-                    <Label text="Teléfono: 602123456"/>
-                    <Label text="Mail: adrian@adrian.com"/>
-                </VBox>
-            </HBox>
+            <TableView fx:id="tablaContactos" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colContactoIcono" prefWidth="35.0" sortable="false" text=""/>
+                    <TableColumn fx:id="colContactoDatos" prefWidth="360.0" text="Contacto"/>
+                </columns>
+            </TableView>
         </VBox>
 
         <!-- Panel expandible del historial de entrevistas -->

@@ -25,6 +25,8 @@ class ServicioEmpresaTest {
     @Mock
     private ServicioOferta servicioOferta;
     @Mock
+    private ServicioContacto servicioContacto;
+    @Mock
     private SessionFactory sessionFactory;
     @Mock
     private Session session;
@@ -35,7 +37,7 @@ class ServicioEmpresaTest {
 
     @BeforeEach
     void setUp() {
-        servicio = new ServicioEmpresa(empresaDAO, servicioOferta, sessionFactory);
+        servicio = new ServicioEmpresa(empresaDAO, servicioOferta, servicioContacto, sessionFactory);
     }
 
     /** Simula la sesión y la transacción de Hibernate. */

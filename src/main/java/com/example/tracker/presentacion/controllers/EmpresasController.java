@@ -49,7 +49,7 @@ public class EmpresasController implements Initializable {
     @javafx.fxml.FXML
     private TableColumn<Empresa, Number> colCandidaturas;
     @javafx.fxml.FXML
-    private TableColumn<Empresa, String> colContactos;
+    private TableColumn<Empresa, Number> colContactos;
     @javafx.fxml.FXML
     private TableColumn<Empresa, Void> colAcciones;
     @javafx.fxml.FXML
@@ -67,6 +67,7 @@ public class EmpresasController implements Initializable {
         colNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombre()));
         colUbicacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUbicacion()));
         colCandidaturas.setCellValueFactory(c -> new SimpleIntegerProperty(servicio.contarOfertasDeEmpresa(c.getValue())));
+        colContactos.setCellValueFactory(c -> new SimpleIntegerProperty(servicio.contarContactosDeEmpresa(c.getValue())));
         colAcciones.setCellFactory(columna -> new CeldaAcciones<>(this::editarEmpresa, this::eliminarEmpresa));
 
         paginacion.currentPageIndexProperty().addListener((obs, anterior, nueva) -> mostrarPagina(nueva.intValue() + 1));
@@ -100,13 +101,15 @@ public class EmpresasController implements Initializable {
     private void eliminarEmpresa(ActionEvent actionEvent) {
         Empresa empresa = tablaEmpresas.getSelectionModel().getSelectedItem();
         int candidaturas = servicio.contarOfertasDeEmpresa(empresa);
+        int contactos = servicio.contarContactosDeEmpresa(empresa);
 
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Eliminar empresa");
         confirmacion.setHeaderText(null);
         confirmacion.setContentText("¿Seguro que desea eliminar " + empresa.getNombre() + "?"
                 + (candidaturas > 0 ? "\nTambién se eliminarán sus " + candidaturas
-                + " candidaturas con sus entrevistas y notas." : ""));
+                + " candidaturas con sus entrevistas y notas." : "")
+                + (contactos > 0 ? "\nTambién se eliminarán sus " + contactos + " contactos." : ""));
 
         Optional<ButtonType> respuesta = confirmacion.showAndWait();
         if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
@@ -138,6 +141,8 @@ public class EmpresasController implements Initializable {
             campo = "ubicacion";
         } else if (columna == colCandidaturas) {
             campo = "candidaturas";
+        } else if (columna == colContactos) {
+            campo = "contactos";
         }
 
         empresas = servicio.ordenarEmpresas(empresas, campo, ascendente);

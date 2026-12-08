@@ -79,7 +79,7 @@ public class FormularioOfertaController implements Initializable {
             comboEstado.setValue(oferta.getEstado());
             dateFecha.setValue(oferta.getFechaPostulacion());
             txtEnlace.setText(oferta.getEnlace());
-            txtSalario.setText(String.format(Locale.ROOT, "%.0f", oferta.getSalario()));
+            txtSalario.setText(String.format(Locale.of("es", "ES"), "%.2f", oferta.getSalario()));
             txtDescripcion.setText(oferta.getDescripcion());
         }
     }
@@ -107,11 +107,12 @@ public class FormularioOfertaController implements Initializable {
         oferta.setDescripcion(txtDescripcion.getText());
 
         try {
-            oferta.setSalario(txtSalario.getText().isBlank() ? 0 : Double.parseDouble(txtSalario.getText()));
+            oferta.setSalario(txtSalario.getText().isBlank() ? 0
+                    : Double.parseDouble(txtSalario.getText().replace(".", "").replace(",", ".")));
             servicioOferta.guardarOferta(oferta);
             cerrar();
         } catch (NumberFormatException e) {
-            mostrarError("El salario debe ser un número, por ejemplo 24000.");
+            mostrarError("El salario debe ser un número, por ejemplo 24.000 o 24000,50.");
         } catch (RuntimeException e) {
             mostrarError(e.getMessage());
         }

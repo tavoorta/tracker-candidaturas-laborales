@@ -5,12 +5,14 @@ import com.example.tracker.presentacion.controllers.CandidaturasController;
 import com.example.tracker.presentacion.controllers.DashboardController;
 import com.example.tracker.presentacion.controllers.DetalleOfertaController;
 import com.example.tracker.presentacion.controllers.EmpresasController;
+import com.example.tracker.presentacion.controllers.FormularioContactoController;
 import com.example.tracker.presentacion.controllers.FormularioEmpresaController;
 import com.example.tracker.presentacion.controllers.FormularioEntrevistaController;
 import com.example.tracker.presentacion.controllers.FormularioOfertaController;
 import com.example.tracker.presentacion.controllers.LoginController;
 import com.example.tracker.presentacion.controllers.ShellController;
 import com.example.tracker.negocio.ServicioActividad;
+import com.example.tracker.negocio.ServicioContacto;
 import com.example.tracker.negocio.ServicioEmpresa;
 import com.example.tracker.negocio.ServicioEntrevista;
 import com.example.tracker.negocio.ServicioNota;
@@ -34,6 +36,7 @@ public class SceneNavigator {
     private static ServicioEntrevista servicioEntrevista;
     private static ServicioNota servicioNota;
     private static ServicioActividad servicioActividad;
+    private static ServicioContacto servicioContacto;
 
     /**
      * @param stage ventana principal de la aplicación
@@ -82,6 +85,13 @@ public class SceneNavigator {
      */
     public static void setServicioActividad(ServicioActividad servicioActividad) {
         SceneNavigator.servicioActividad = servicioActividad;
+    }
+
+    /**
+     * @param servicioContacto servicio de contactos
+     */
+    public static void setServicioContacto(ServicioContacto servicioContacto) {
+        SceneNavigator.servicioContacto = servicioContacto;
     }
 
     /**
@@ -158,10 +168,11 @@ public class SceneNavigator {
                 case "dashboard-view.fxml" -> new DashboardController(servicioOferta, servicioEntrevista, servicioActividad);
                 case "candidaturas-view.fxml" -> new CandidaturasController(servicioOferta);
                 case "formulario-oferta-view.fxml" -> new FormularioOfertaController(servicioOferta, servicioEmpresa);
-                case "detalle-oferta-view.fxml" -> new DetalleOfertaController(servicioEntrevista, servicioNota);
+                case "detalle-oferta-view.fxml" -> new DetalleOfertaController(servicioEntrevista, servicioNota, servicioContacto);
                 case "formulario-entrevista-view.fxml" -> new FormularioEntrevistaController(servicioEntrevista);
                 case "empresas-view.fxml" -> new EmpresasController(servicioEmpresa);
                 case "formulario-empresa-view.fxml" -> new FormularioEmpresaController(servicioEmpresa);
+                case "formulario-contacto-view.fxml" -> new FormularioContactoController(servicioContacto, servicioEmpresa);
                 default -> throw new IllegalArgumentException("Error con fxml: " + fxml);
             };
         });

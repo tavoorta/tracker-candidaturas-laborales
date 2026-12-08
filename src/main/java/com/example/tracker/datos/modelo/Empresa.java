@@ -45,4 +45,7 @@ public class Empresa {
 
     @OneToMany(mappedBy = "empresa")
     private List<Oferta> ofertas = new ArrayList<>();
+
+    @OneToMany(mappedBy = "empresaActual")
+    private List<Contacto> contactos = new ArrayList<>();
 }

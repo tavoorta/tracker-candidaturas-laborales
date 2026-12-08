@@ -27,6 +27,7 @@
         <mapping class="com.example.tracker.datos.modelo.Entrevista"/>
         <mapping class="com.example.tracker.datos.modelo.Nota"/>
         <mapping class="com.example.tracker.datos.modelo.Actividad"/>
+        <mapping class="com.example.tracker.datos.modelo.Contacto"/>
 
     </session-factory>
 </hibernate-configuration>

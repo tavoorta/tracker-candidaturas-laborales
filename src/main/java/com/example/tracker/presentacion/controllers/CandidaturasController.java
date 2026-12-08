@@ -289,7 +289,7 @@ public class CandidaturasController implements Initializable {
             return null;
         }
         try {
-            return Double.parseDouble(campo.getText());
+            return Double.parseDouble(campo.getText().replace(".", "").replace(",", "."));
         } catch (NumberFormatException e) {
             return null;
         }

@@ -3,12 +3,15 @@ package com.example.tracker.presentacion.controllers;
 import com.example.tracker.SceneNavigator;
 import com.example.tracker.common.AppContext;
 import com.example.tracker.datos.enums.Estado;
+import com.example.tracker.datos.modelo.Contacto;
 import com.example.tracker.datos.modelo.Entrevista;
 import com.example.tracker.datos.modelo.Nota;
 import com.example.tracker.datos.modelo.Oferta;
+import com.example.tracker.negocio.ServicioContacto;
 import com.example.tracker.negocio.ServicioEntrevista;
 import com.example.tracker.negocio.ServicioNota;
 import com.example.tracker.presentacion.celdas.CeldaAcciones;
+import com.example.tracker.presentacion.celdas.CeldaContacto;
 import com.example.tracker.presentacion.celdas.CeldaEstado;
 import com.example.tracker.presentacion.celdas.CeldaResultado;
 import javafx.beans.property.SimpleObjectProperty;
@@ -29,22 +32,26 @@ import java.util.ResourceBundle;
 
 /**
  * Detalle de la candidatura guardada en el {@link AppContext} con la clave "oferta":
- * datos de la oferta, notas e historial de entrevistas.
+ * datos de la oferta, notas, contactos de su empresa e historial de entrevistas.
  */
 public class DetalleOfertaController implements Initializable {
 
     private final ServicioEntrevista servicioEntrevista;
     private final ServicioNota servicioNota;
+    private final ServicioContacto servicioContacto;
 
     private Oferta oferta;
 
     /**
      * @param servicioEntrevista servicio de entrevistas
      * @param servicioNota       servicio de notas
+     * @param servicioContacto   servicio de contactos
      */
-    public DetalleOfertaController(ServicioEntrevista servicioEntrevista, ServicioNota servicioNota) {
+    public DetalleOfertaController(ServicioEntrevista servicioEntrevista, ServicioNota servicioNota,
+                                   ServicioContacto servicioContacto) {
         this.servicioEntrevista = servicioEntrevista;
         this.servicioNota = servicioNota;
+        this.servicioContacto = servicioContacto;
     }
 
     //region FXML
@@ -72,6 +79,12 @@ public class DetalleOfertaController implements Initializable {
     private TableColumn<Nota, String> colTextoNota;
     @javafx.fxml.FXML
     private TableColumn<Nota, Void> colAccionesNota;
+    @javafx.fxml.FXML
+    private TableView<Contacto> tablaContactos;
+    @javafx.fxml.FXML
+    private TableColumn<Contacto, Contacto> colContactoIcono;
+    @javafx.fxml.FXML
+    private TableColumn<Contacto, String> colContactoDatos;
     @javafx.fxml.FXML
     private TableView<Entrevista> tablaEntrevistas;
     @javafx.fxml.FXML
@@ -112,7 +125,15 @@ public class DetalleOfertaController implements Initializable {
         colTextoNota.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getContenido()));
         colAccionesNota.setCellFactory(columna -> new CeldaAcciones<>("/images/icon-eliminar.png", this::eliminarNota));
 
+        colContactoIcono.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue()));
+        colContactoIcono.setCellFactory(columna -> new CeldaContacto());
+        colContactoDatos.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombre()
+                + " - " + c.getValue().getPuesto()
+                + "\nTeléfono: " + c.getValue().getTelefono()
+                + "\nMail: " + c.getValue().getEmail()));
+
         cargarNotas();
+        cargarContactos();
         cargarEntrevistas();
     }
 
@@ -154,6 +175,19 @@ public class DetalleOfertaController implements Initializable {
         cargarEntrevistas();
     }
 
+    /**
+     * Abre el formulario para agregar un contacto con la empresa de la candidatura ya elegida
+     * y recarga los contactos al cerrarlo.
+     *
+     * @param actionEvent evento del botón
+     */
+    @javafx.fxml.FXML
+    public void nuevoContacto(ActionEvent actionEvent) {
+        AppContext.getInstance().put("empresaContacto", oferta.getEmpresa().getNombre());
+        SceneNavigator.abrirModal("formulario-contacto-view.fxml", "Nuevo contacto");
+        cargarContactos();
+    }
+
     private void editarEntrevista(ActionEvent actionEvent) {
         AppContext.getInstance().put("entrevista", tablaEntrevistas.getSelectionModel().getSelectedItem());
         SceneNavigator.abrirModal("formulario-entrevista-view.fxml", "Editar entrevista");
@@ -190,6 +224,10 @@ public class DetalleOfertaController implements Initializable {
 
     private void cargarNotas() {
         tablaNotas.getItems().setAll(servicioNota.listarNotasPorOferta(oferta));
+    }
+
+    private void cargarContactos() {
+        tablaContactos.getItems().setAll(servicioContacto.listarContactosPorEmpresa(oferta.getEmpresa()));
     }
 
     private void cargarEntrevistas() {

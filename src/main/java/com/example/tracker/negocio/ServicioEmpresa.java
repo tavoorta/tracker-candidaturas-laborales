@@ -1,6 +1,7 @@
 package com.example.tracker.negocio;
 
 import com.example.tracker.datos.DAO.DAO;
+import com.example.tracker.datos.modelo.Contacto;
 import com.example.tracker.datos.modelo.Empresa;
 import com.example.tracker.datos.modelo.Oferta;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ public class ServicioEmpresa {
 
     private final DAO<Empresa> repository;
     private final ServicioOferta servicioOferta;
+    private final ServicioContacto servicioContacto;
     private final SessionFactory sessionFactory;
 
     /**
@@ -42,7 +44,7 @@ public class ServicioEmpresa {
      * Ordena las empresas por el campo indicado.
      *
      * @param empresas   empresas a ordenar (no se modifica la lista recibida)
-     * @param campo      "nombre", "ubicacion" o "candidaturas"
+     * @param campo      "nombre", "ubicacion", "candidaturas" o "contactos"
      * @param ascendente {@code true} de menor a mayor, {@code false} al revés
      * @return una lista nueva con las empresas ordenadas
      */
@@ -53,6 +55,7 @@ public class ServicioEmpresa {
             case "nombre" -> ordenadas.sort((a, b) -> a.getNombre().compareToIgnoreCase(b.getNombre()));
             case "ubicacion" -> ordenadas.sort((a, b) -> vacioSiEsNulo(a.getUbicacion()).compareToIgnoreCase(vacioSiEsNulo(b.getUbicacion())));
             case "candidaturas" -> ordenadas.sort((a, b) -> Integer.compare(contarOfertasDeEmpresa(a), contarOfertasDeEmpresa(b)));
+            case "contactos" -> ordenadas.sort((a, b) -> Integer.compare(contarContactosDeEmpresa(a), contarContactosDeEmpresa(b)));
         }
 
         if (!ascendente) {
@@ -117,6 +120,25 @@ public class ServicioEmpresa {
     }
 
     /**
+     * @param empresa empresa a consultar
+     * @return cuántos contactos tiene la empresa
+     */
+    public int contarContactosDeEmpresa(Empresa empresa) {
+        int total = 0;
+        sessionFactory.getCurrentSession().beginTransaction();
+        Empresa guardada = repository.findById(empresa.getEmpresaId()).orElse(null);
+        if (guardada != null) {
+            for (Contacto contacto : guardada.getContactos()) {
+                if (contacto.isActive()) {
+                    total++;
+                }
+            }
+        }
+        sessionFactory.getCurrentSession().getTransaction().commit();
+        return total;
+    }
+
+    /**
      * Valida la empresa y la guarda: si no tiene id la crea (con la fecha de hoy como
      * fecha de registro), si tiene id la actualiza.
      *
@@ -145,7 +167,7 @@ public class ServicioEmpresa {
     }
 
     /**
-     * Borra una empresa junto con sus candidaturas (y las entrevistas y notas de cada una)
+     * Borra una empresa junto con sus contactos y sus candidaturas (y las entrevistas y notas de cada una)
      * en una sola transacción: o se borra todo, o no se borra nada (borrado lógico).
      *
      * @param empresa empresa a borrar
@@ -164,6 +186,7 @@ public class ServicioEmpresa {
                     servicioOferta.borrarOfertaConDependencias(oferta);
                 }
             }
+            servicioContacto.borrarContactosDeEmpresa(guardada);
             repository.deleteById(guardada.getEmpresaId());
         }
         sessionFactory.getCurrentSession().getTransaction().commit();
