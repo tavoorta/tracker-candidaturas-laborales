@@ -32,7 +32,6 @@
     -color-deshabilitado: #E6EAEE;
     -color-texto-deshabilitado: #8D9BA6;
     -color-foco: #0F766E;
-    -color-error: #B42318;
 
     -fx-accent: -color-primario;
     -fx-focus-color: -color-foco;
@@ -212,7 +211,7 @@
     -fx-padding: 12 4 4 4;
 }
 
-/* Uso: indicadores del Dashboard. variacion-sube y variacion-baja las añade DashboardController. */
+/* Uso: indicadores del Dashboard. El color de la variación lo pone DashboardController. */
 .kpi-valor {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
@@ -222,14 +221,6 @@
 .kpi-variacion {
     -fx-font-size: 12px;
     -fx-text-fill: -color-texto-secundario;
-}
-
-.kpi-variacion.variacion-sube {
-    -fx-text-fill: -color-primario;
-}
-
-.kpi-variacion.variacion-baja {
-    -fx-text-fill: -color-error;
 }
 
 /* Uso: botones de acción de todas las vistas.

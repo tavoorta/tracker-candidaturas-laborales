@@ -8,23 +8,15 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<VBox spacing="16.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.tracker.presentacion.controllers.DashboardController">
+<VBox spacing="16.0" stylesheets="@../css/mentoria.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.tracker.presentacion.controllers.DashboardController">
    <padding>
       <Insets bottom="24.0" left="32.0" right="32.0" top="8.0" />
    </padding>
-   <Label text="Dashboard">
-      <font>
-         <Font name="System Bold" size="26.0" />
-      </font>
-   </Label>
+   <Label styleClass="titulo-pagina" text="Dashboard" />
 
    <HBox spacing="16.0">
-      <VBox spacing="6.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" HBox.hgrow="ALWAYS">
-         <padding>
-            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
-         </padding>
+      <VBox spacing="6.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
          <HBox alignment="CENTER_LEFT" spacing="10.0">
             <ImageView fitHeight="54.0" fitWidth="54.0">
                <image>
@@ -32,20 +24,13 @@
                </image>
             </ImageView>
             <VBox>
-               <Label fx:id="lblOfertas">
-                  <font>
-                     <Font name="System Bold" size="22.0" />
-                  </font>
-               </Label>
+               <Label fx:id="lblOfertas" styleClass="kpi-valor" />
                <Label fx:id="lblTituloOfertas" />
             </VBox>
          </HBox>
-         <Label fx:id="lblVariacionOfertas" style="-fx-font-size: 11;" />
+         <Label fx:id="lblVariacionOfertas" styleClass="kpi-variacion" />
       </VBox>
-      <VBox spacing="6.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" HBox.hgrow="ALWAYS">
-         <padding>
-            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
-         </padding>
+      <VBox spacing="6.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
          <HBox alignment="CENTER_LEFT" spacing="10.0">
             <ImageView fitHeight="44.05" fitWidth="41.0">
                <image>
@@ -53,20 +38,13 @@
                </image>
             </ImageView>
             <VBox>
-               <Label fx:id="lblEntrevistas">
-                  <font>
-                     <Font name="System Bold" size="22.0" />
-                  </font>
-               </Label>
+               <Label fx:id="lblEntrevistas" styleClass="kpi-valor" />
                <Label fx:id="lblTituloEntrevistas" />
             </VBox>
          </HBox>
-         <Label fx:id="lblVariacionEntrevistas" style="-fx-font-size: 11;" />
+         <Label fx:id="lblVariacionEntrevistas" styleClass="kpi-variacion" />
       </VBox>
-      <VBox spacing="6.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" HBox.hgrow="ALWAYS">
-         <padding>
-            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
-         </padding>
+      <VBox spacing="6.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
          <HBox alignment="CENTER_LEFT" spacing="10.0">
             <ImageView fitHeight="44.05" fitWidth="41.0">
                <image>
@@ -74,20 +52,13 @@
                </image>
             </ImageView>
             <VBox>
-               <Label fx:id="lblPendientes">
-                  <font>
-                     <Font name="System Bold" size="22.0" />
-                  </font>
-               </Label>
+               <Label fx:id="lblPendientes" styleClass="kpi-valor" />
                <Label fx:id="lblTituloPendientes" />
             </VBox>
          </HBox>
-         <Label fx:id="lblVariacionPendientes" style="-fx-font-size: 11;" />
+         <Label fx:id="lblVariacionPendientes" styleClass="kpi-variacion" />
       </VBox>
-      <VBox spacing="6.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" HBox.hgrow="ALWAYS">
-         <padding>
-            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
-         </padding>
+      <VBox spacing="6.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
          <HBox alignment="CENTER_LEFT" spacing="10.0">
             <ImageView fitHeight="40.0" fitWidth="55.0">
                <image>
@@ -95,29 +66,21 @@
                </image>
             </ImageView>
             <VBox>
-               <Label fx:id="lblRechazos">
-                  <font>
-                     <Font name="System Bold" size="22.0" />
-                  </font>
-               </Label>
+               <Label fx:id="lblRechazos" styleClass="kpi-valor" />
                <Label fx:id="lblTituloRechazos" />
             </VBox>
          </HBox>
-         <Label fx:id="lblVariacionRechazos" style="-fx-font-size: 11;" />
+         <Label fx:id="lblVariacionRechazos" styleClass="kpi-variacion" />
       </VBox>
    </HBox>
 
    <HBox spacing="16.0">
-      <VBox spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" HBox.hgrow="ALWAYS">
-         <padding>
-            <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
-         </padding>
-         <Label text="Próximas entrevistas">
-            <font>
-               <Font name="System Bold" size="14.0" />
-            </font>
-         </Label>
+      <VBox spacing="10.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+         <Label styleClass="titulo-tarjeta" text="Próximas entrevistas" />
          <TableView fx:id="tablaProximasEntrevistas" prefHeight="180.0">
+            <columnResizePolicy>
+               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
+            </columnResizePolicy>
             <columns>
                <TableColumn fx:id="colEntrevistaEmpresa" prefWidth="140.0" text="Empresa" />
                <TableColumn fx:id="colEntrevistaTitulo" prefWidth="170.0" text="Título" />
@@ -126,34 +89,26 @@
             </columns>
          </TableView>
       </VBox>
-      <VBox spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" HBox.hgrow="ALWAYS">
-         <padding>
-            <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
-         </padding>
-         <Label text="Actividad reciente">
-            <font>
-               <Font name="System Bold" size="14.0" />
-            </font>
-         </Label>
-         <TableView fx:id="tablaActividad" prefHeight="180.0">
+      <VBox spacing="10.0" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+         <Label styleClass="titulo-tarjeta" text="Actividad reciente" />
+         <TableView fx:id="tablaActividad" prefHeight="180.0" styleClass="tabla-sin-cabecera">
+            <columnResizePolicy>
+               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
+            </columnResizePolicy>
             <columns>
-               <TableColumn fx:id="colActividadIcono" prefWidth="35.0" sortable="false" text="" />
+               <TableColumn fx:id="colActividadIcono" maxWidth="40.0" minWidth="40.0" prefWidth="40.0" sortable="false" text="" />
                <TableColumn fx:id="colActividadDescripcion" prefWidth="300.0" text="Actividad" />
             </columns>
          </TableView>
       </VBox>
    </HBox>
 
-   <VBox spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" VBox.vgrow="ALWAYS">
-      <padding>
-         <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
-      </padding>
-      <Label text="Últimas candidaturas">
-         <font>
-            <Font name="System Bold" size="14.0" />
-         </font>
-      </Label>
+   <VBox spacing="10.0" styleClass="tarjeta" VBox.vgrow="ALWAYS">
+      <Label styleClass="titulo-tarjeta" text="Últimas candidaturas" />
       <TableView fx:id="tablaUltimasCandidaturas" prefHeight="220.0" VBox.vgrow="ALWAYS">
+         <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS" />
+         </columnResizePolicy>
          <columns>
             <TableColumn fx:id="colUltimaEmpresa" prefWidth="170.0" text="Empresa" />
             <TableColumn fx:id="colUltimaTitulo" prefWidth="210.0" text="Título" />

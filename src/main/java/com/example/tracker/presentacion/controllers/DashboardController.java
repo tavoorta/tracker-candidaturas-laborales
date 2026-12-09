@@ -148,7 +148,7 @@ public class DashboardController implements Initializable {
         int variacion = servicioOferta.calcularVariacionSemanal(estado);
         boolean subio = variacion >= 0;
         lblVariacion.setText(Math.abs(variacion) + "% " + (subio ? "más" : "menos") + " que la semana anterior");
-        lblVariacion.setStyle("-fx-text-fill: " + (subio ? "#16A34A" : "#DC2626") + "; -fx-font-size: 11;");
+        lblVariacion.setStyle("-fx-text-fill: " + (subio ? "#0F766E" : "#B42318") + ";");
     }
 
     private void verOfertaDeEntrevista(ActionEvent actionEvent) {

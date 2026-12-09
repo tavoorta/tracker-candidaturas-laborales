@@ -102,7 +102,7 @@
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
                 </columnResizePolicy>
                 <columns>
-                    <TableColumn fx:id="colContactoIcono" prefWidth="35.0" sortable="false" text=""/>
+                    <TableColumn fx:id="colContactoIcono" maxWidth="40.0" minWidth="40.0" prefWidth="40.0" sortable="false" text=""/>
                     <TableColumn fx:id="colContactoDatos" prefWidth="360.0" text="Contacto"/>
                 </columns>
             </TableView>
