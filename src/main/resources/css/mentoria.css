@@ -128,7 +128,7 @@
 }
 
 /* Uso: opciones del menú lateral (Dashboard, Candidaturas, Empresas).
-   item-menu-activo lo añade ShellController a la opción de la pantalla abierta. */
+   El fondo de la opción de la pantalla abierta lo pone ShellController. */
 .item-menu {
     -fx-text-fill: -color-texto-sobre-color;
     -fx-background-color: transparent;
@@ -139,12 +139,6 @@
 
 .item-menu:hover {
     -fx-background-color: -color-menu-hover;
-}
-
-.item-menu.item-menu-activo,
-.item-menu.item-menu-activo:hover {
-    -fx-background-color: -color-primario;
-    -fx-font-weight: bold;
 }
 
 /* Uso: barra superior del shell (buscador, notificaciones y usuario). */

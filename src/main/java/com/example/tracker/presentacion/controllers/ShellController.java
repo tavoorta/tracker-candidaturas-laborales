@@ -122,9 +122,7 @@ public class ShellController implements Initializable {
     private void marcarBotonActivo(Label botonActivo) {
         for (Label boton : new Label[]{btnDashboard, btnCandidaturas, btnEmpresas}) {
             boolean esActivo = boton == botonActivo;
-            boton.setStyle(esActivo
-                    ? "-fx-text-fill: white; -fx-background-color: #0F766E; -fx-padding: 12 16; -fx-cursor: hand;"
-                    : "-fx-text-fill: white; -fx-background-radius: 0; -fx-padding: 12 16; -fx-cursor: hand;");
+            boton.setStyle(esActivo ? "-fx-background-color: #0F766E; -fx-font-weight: bold;" : "");
         }
     }
 

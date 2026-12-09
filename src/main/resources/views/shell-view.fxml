@@ -6,14 +6,13 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.image.Image?>
-<?import javafx.scene.text.Font?>
 
-<BorderPane style="-fx-background-color: #222222;" stylesheets="@../css/mentoria.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.tracker.presentacion.controllers.ShellController">
+<BorderPane stylesheets="@../css/mentoria.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.tracker.presentacion.controllers.ShellController">
     <left>
-        <BorderPane prefWidth="220.0" style="-fx-background-color: #222222;">
+        <BorderPane prefWidth="220.0" styleClass="menu-lateral">
             <!-- Parte superior: Logo y opciones centrales -->
             <top>
-                <VBox spacing="4.0" style="-fx-background-color: #222222;">
+                <VBox spacing="4.0">
                     <ImageView fitHeight="86.0" fitWidth="220.0">
                         <VBox.margin>
                             <Insets bottom="74.0" top="35.0" />
@@ -22,7 +21,7 @@
                     </ImageView>
 
                     <!-- Dashboard -->
-                    <Label fx:id="btnDashboard" graphicTextGap="12.0" maxWidth="220.0" onMouseClicked="#irDashboard" style="-fx-text-fill: white; -fx-background-color: #0F766E; -fx-background-radius: 0; -fx-padding: 12 16; -fx-cursor: hand;" text="Dashboard">
+                    <Label fx:id="btnDashboard" graphicTextGap="12.0" maxWidth="220.0" onMouseClicked="#irDashboard" styleClass="item-menu" text="Dashboard">
                         <graphic>
                             <ImageView fitHeight="18.0" fitWidth="18.0">
                                 <Image url="@../images/icon-dashboard.png" />
@@ -31,7 +30,7 @@
                     </Label>
 
                     <!-- Candidaturas -->
-                    <Label fx:id="btnCandidaturas" graphicTextGap="12.0" maxWidth="220.0" onMouseClicked="#irCandidaturas" style="-fx-text-fill: white; -fx-background-radius: 0; -fx-padding: 12 16; -fx-cursor: hand;" text="Candidaturas">
+                    <Label fx:id="btnCandidaturas" graphicTextGap="12.0" maxWidth="220.0" onMouseClicked="#irCandidaturas" styleClass="item-menu" text="Candidaturas">
                         <graphic>
                             <ImageView fitHeight="18.0" fitWidth="18.0">
                                 <Image url="@../images/icon-candidaturas.png" />
@@ -40,7 +39,7 @@
                     </Label>
 
                     <!-- Empresas -->
-                    <Label fx:id="btnEmpresas" graphicTextGap="12.0" maxWidth="220.0" onMouseClicked="#irEmpresas" style="-fx-text-fill: white; -fx-background-radius: 0; -fx-padding: 12 16; -fx-cursor: hand;" text="Empresas">
+                    <Label fx:id="btnEmpresas" graphicTextGap="12.0" maxWidth="220.0" onMouseClicked="#irEmpresas" styleClass="item-menu" text="Empresas">
                         <graphic>
                             <ImageView fitHeight="18.0" fitWidth="18.0">
                                 <Image url="@../images/icon-empresas.png" />
@@ -52,11 +51,11 @@
 
             <!-- Parte inferior: Cerrar sesión con el mismo formato de etiqueta -->
             <bottom>
-                <VBox style="-fx-background-color: #222222;">
+                <VBox>
                     <padding>
                         <Insets bottom="24.0" top="10.0" />
                     </padding>
-                    <ImageView fitHeight="44.0" fitWidth="218.0" onMouseClicked="#cerrarSesion" pickOnBounds="true" style="-fx-cursor: hand;">
+                    <ImageView fitHeight="44.0" fitWidth="218.0" onMouseClicked="#cerrarSesion" pickOnBounds="true" styleClass="clicable">
                         <image>
                             <Image url="@../images/close-session.png" />
                         </image>
@@ -68,43 +67,31 @@
     <center>
         <BorderPane>
             <top>
-                <HBox alignment="CENTER_LEFT" spacing="14.0" style="-fx-background-color: #EEF1F4;">
+                <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="barra-superior">
                     <padding>
                         <Insets bottom="20.0" left="32.0" right="32.0" top="20.0" />
                     </padding>
-                    <Button mnemonicParsing="false" onAction="#modoOscuro" text="Modo oscuro" />
+                    <Button mnemonicParsing="false" onAction="#modoOscuro" styleClass="boton-ghost" text="Modo oscuro" />
                     <TextField prefWidth="320.0" promptText="Buscar" />
                     <Region HBox.hgrow="ALWAYS" />
                     <Label text="Notificaciones" />
-                    <Label fx:id="lblIniciales" alignment="CENTER" maxHeight="36.0" maxWidth="36.0" minHeight="36.0" minWidth="36.0" style="-fx-background-color: #0F766E; -fx-text-fill: white; -fx-background-radius: 18;">
-                        <font>
-                            <Font name="System Bold" size="12.0" />
-                        </font>
-                    </Label>
+                    <Label fx:id="lblIniciales" alignment="CENTER" maxHeight="36.0" maxWidth="36.0" minHeight="36.0" minWidth="36.0" styleClass="avatar" />
                     <VBox alignment="CENTER_RIGHT">
-                        <Label fx:id="lblNombreUsuario">
-                            <font>
-                                <Font name="System Bold" size="12.0" />
-                            </font>
-                        </Label>
-                        <Label fx:id="lblRolUsuario" style="-fx-text-fill: #64748B;">
-                            <font>
-                                <Font size="11.0" />
-                            </font>
-                        </Label>
+                        <Label fx:id="lblNombreUsuario" styleClass="nombre-usuario" />
+                        <Label fx:id="lblRolUsuario" styleClass="rol-usuario" />
                     </VBox>
                 </HBox>
             </top>
             <center>
                 <!-- Parte central para agregar todas las vistas -->
-                <StackPane fx:id="contenido" style="-fx-background-color: #EEF1F4;" />
+                <StackPane fx:id="contenido" styleClass="fondo-app" />
             </center>
             <bottom>
-                <HBox alignment="CENTER_RIGHT" spacing="10.0" style="-fx-background-color: #EEF1F4;">
+                <HBox alignment="CENTER_RIGHT" spacing="10.0" styleClass="fondo-app">
                     <padding>
                         <Insets bottom="16.0" left="32.0" right="32.0" />
                     </padding>
-                    <Label style="-fx-background-color: white; -fx-background-radius: 20; -fx-padding: 10 16; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 2);" text="¿Cómo puedo ayudarle hoy?" />
+                    <Label styleClass="burbuja-chat" text="¿Cómo puedo ayudarle hoy?" />
                     <ImageView fitHeight="42.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true">
                         <Image url="@../images/chat-box.png" />
                     </ImageView>
