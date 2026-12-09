@@ -5,9 +5,8 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
 
-<VBox spacing="12.0"
+<VBox spacing="12.0" stylesheets="@../css/mentoria.css"
       xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.example.tracker.presentacion.controllers.DetalleOfertaController">
@@ -20,19 +19,11 @@
     <!-- Cabecera: título, empresa, estado y botón Cover Letter -->
     <HBox>
         <VBox spacing="12.0" HBox.hgrow="ALWAYS">
-            <Label fx:id="lblTitulo">
-                <font>
-                    <Font name="System Bold" size="26.0"/>
-                </font>
-            </Label>
-            <Label fx:id="lblEmpresa">
-                <font>
-                    <Font name="System Bold" size="20.0"/>
-                </font>
-            </Label>
+            <Label fx:id="lblTitulo" styleClass="titulo-pagina"/>
+            <Label fx:id="lblEmpresa" styleClass="subtitulo-pagina"/>
             <Label fx:id="lblEstado"/>
         </VBox>
-        <Button mnemonicParsing="false" text="Generar Cover Letter con MentorIA"/>
+        <Button mnemonicParsing="false" styleClass="boton-primario" text="Generar Cover Letter con MentorIA"/>
     </HBox>
 
     <GridPane hgap="16.0" vgap="16.0" VBox.vgrow="ALWAYS">
@@ -46,19 +37,15 @@
         </rowConstraints>
 
         <!-- Tarjeta de datos de la oferta -->
-        <VBox spacing="12.0" GridPane.columnIndex="0" GridPane.rowIndex="0"
-              style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;">
-            <padding>
-                <Insets bottom="16.0" left="20.0" right="20.0" top="16.0"/>
-            </padding>
+        <VBox spacing="12.0" GridPane.columnIndex="0" GridPane.rowIndex="0" styleClass="tarjeta">
             <HBox spacing="40.0">
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView  fitHeight="32.0" fitWidth="32.0" preserveRatio="true">
                         <Image url="@../images/icon-calender_clock.png"/>
                     </ImageView>
                     <VBox spacing="4.0">
-                        <Label text="Fecha de candidatura"/>
-                        <Label fx:id="lblFecha" style="-fx-font-weight: bold;"/>
+                        <Label styleClass="texto-secundario" text="Fecha de candidatura"/>
+                        <Label fx:id="lblFecha" styleClass="texto-dato"/>
                     </VBox>
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
@@ -66,8 +53,8 @@
                         <Image url="@../images/icon-euro-circle-filled.png"/>
                     </ImageView>
                     <VBox spacing="4.0">
-                        <Label text="Salario"/>
-                        <Label fx:id="lblSalario" style="-fx-font-weight: bold;"/>
+                        <Label styleClass="texto-secundario" text="Salario"/>
+                        <Label fx:id="lblSalario" styleClass="texto-dato"/>
                     </VBox>
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
@@ -75,28 +62,27 @@
                         <Image url="@../images/icon-admin-site.png"/>
                     </ImageView>
                     <VBox spacing="4.0">
-                        <Label text="Sitio web"/>
-                        <Label fx:id="lblEnlace" style="-fx-font-weight: bold;"/>
+                        <Label styleClass="texto-secundario" text="Sitio web"/>
+                        <Label fx:id="lblEnlace" styleClass="texto-dato"/>
                     </VBox>
                 </HBox>
             </HBox>
             <!-- Descripción del rol -->
-            <Label text="Descripción del rol" style="-fx-font-weight: bold;"/>
+            <Label styleClass="titulo-bloque" text="Descripción del rol"/>
             <Label fx:id="lblDescripcion" wrapText="true"/>
         </VBox>
 
         <!-- Tarjeta de notas -->
-        <VBox spacing="12.0" GridPane.columnIndex="0" GridPane.rowIndex="1"
-              style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;">
-            <padding>
-                <Insets bottom="16.0" left="20.0" right="20.0" top="16.0"/>
-            </padding>
-            <Label text="Notas" style="-fx-font-weight: bold;"/>
+        <VBox spacing="12.0" GridPane.columnIndex="0" GridPane.rowIndex="1" styleClass="tarjeta">
+            <Label styleClass="titulo-bloque" text="Notas"/>
             <HBox spacing="12.0">
                 <TextField fx:id="txtNuevaNota" promptText="Agregar una nueva nota" HBox.hgrow="ALWAYS"/>
-                <Button onAction="#agregarNota" text="Agregar"/>
+                <Button onAction="#agregarNota" styleClass="boton-primario" text="Agregar"/>
             </HBox>
             <TableView fx:id="tablaNotas" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                </columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colFechaNota" prefWidth="100.0" text="Fecha"/>
                     <TableColumn fx:id="colTextoNota" prefWidth="420.0" text="Nota"/>
@@ -106,16 +92,15 @@
         </VBox>
 
         <!-- Tarjeta de contactos de la empresa de la candidatura -->
-        <VBox spacing="12.0" GridPane.columnIndex="1" GridPane.rowIndex="0"
-              style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;">
-            <padding>
-                <Insets bottom="16.0" left="20.0" right="20.0" top="16.0"/>
-            </padding>
+        <VBox spacing="12.0" GridPane.columnIndex="1" GridPane.rowIndex="0" styleClass="tarjeta">
             <HBox alignment="CENTER_LEFT">
-                <Label text="Contactos" style="-fx-font-weight: bold;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                <Button mnemonicParsing="false" onAction="#nuevoContacto" text="+"/>
+                <Label styleClass="titulo-bloque" text="Contactos" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button mnemonicParsing="false" onAction="#nuevoContacto" styleClass="boton-icono" text="+"/>
             </HBox>
-            <TableView fx:id="tablaContactos" VBox.vgrow="ALWAYS">
+            <TableView fx:id="tablaContactos" styleClass="tabla-sin-cabecera, tabla-contactos" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                </columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colContactoIcono" prefWidth="35.0" sortable="false" text=""/>
                     <TableColumn fx:id="colContactoDatos" prefWidth="360.0" text="Contacto"/>
@@ -124,16 +109,19 @@
         </VBox>
 
         <!-- Panel expandible del historial de entrevistas -->
-        <TitledPane text="Historial de entrevistas" expanded="true" collapsible="true" maxHeight="Infinity"
+        <TitledPane styleClass="tarjeta-desplegable" text="Historial de entrevistas" expanded="true" collapsible="true" maxHeight="Infinity"
                     GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.valignment="TOP">
             <VBox spacing="12.0">
                 <padding>
                     <Insets bottom="16.0" left="20.0" right="20.0" top="16.0"/>
                 </padding>
                 <HBox alignment="CENTER_RIGHT">
-                    <Button onAction="#nuevaEntrevista" text="+"/>
+                    <Button onAction="#nuevaEntrevista" styleClass="boton-icono" text="+"/>
                 </HBox>
                 <TableView fx:id="tablaEntrevistas" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colFechaEntrevista" prefWidth="90.0" text="Fecha"/>
                         <TableColumn fx:id="colTipo" prefWidth="120.0" text="Tipo"/>

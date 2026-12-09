@@ -50,7 +50,7 @@ public class CeldaEstado extends TableCell<Oferta, Estado> {
     private void aplicarEstilo(Estado estado) {
         comboEstado.setStyle(
                 "-fx-background-color: " + colorFondo(estado) + ";"
-                + "-fx-background-radius: 12;"
+                + "-fx-background-radius: 6;"
                 + "-fx-mark-color: " + colorTexto(estado) + ";");
         comboEstado.setButtonCell(new ListCell<>() {
             @Override
@@ -70,9 +70,9 @@ public class CeldaEstado extends TableCell<Oferta, Estado> {
     public static String colorFondo(Estado estado) {
         return switch (estado) {
             case ENTREVISTA -> "#0F766E";
-            case RECHAZADO -> "#FF8B78";
+            case RECHAZADO -> "#F54927";
             case PENDIENTE -> "#F5B027";
-            case ACEPTADO -> "#DCFCE7";
+            case ACEPTADO -> "#C7E9E3";
         };
     }
 
@@ -83,9 +83,9 @@ public class CeldaEstado extends TableCell<Oferta, Estado> {
     public static String colorTexto(Estado estado) {
         return switch (estado) {
             case ENTREVISTA -> "white";
-            case RECHAZADO -> "#7A1D0F";
-            case PENDIENTE -> "#4A3200";
-            case ACEPTADO -> "#166534";
+            case RECHAZADO -> "#101A20";
+            case PENDIENTE -> "#101A20";
+            case ACEPTADO -> "#134E4A";
         };
     }
     //endregion Colores de cada estado

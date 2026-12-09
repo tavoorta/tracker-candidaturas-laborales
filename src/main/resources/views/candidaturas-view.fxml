@@ -3,9 +3,8 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.text.Font?>
 
-<VBox spacing="16.0"
+<VBox spacing="16.0" stylesheets="@../css/mentoria.css"
       xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.example.tracker.presentacion.controllers.CandidaturasController"
@@ -13,17 +12,13 @@
     <padding>
         <Insets bottom="24.0" left="32.0" right="32.0" top="8.0"/>
     </padding>
-    <Label text="Candidaturas">
-        <font>
-            <Font name="System Bold" size="26.0"/>
-        </font>
-    </Label>
+    <Label styleClass="titulo-pagina" text="Candidaturas"/>
     <HBox alignment="CENTER_LEFT" spacing="10.0">
         <TextField fx:id="txtBuscar" prefWidth="260.0" promptText="Buscar candidatura"/>
         <ComboBox fx:id="comboEstado" prefWidth="170.0" promptText="Todos los estados"/>
         <ComboBox fx:id="comboEmpresa" prefWidth="170.0" promptText="Todas las empresas"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button mnemonicParsing="false" onAction="#nuevaOferta" text="Cargar candidatura"/>
+        <Button mnemonicParsing="false" onAction="#nuevaOferta" styleClass="boton-primario" text="Cargar candidatura"/>
     </HBox>
     <!-- Filtros de salario y fecha de postulación -->
     <HBox alignment="CENTER_LEFT" spacing="10.0">
@@ -35,34 +30,25 @@
         <DatePicker fx:id="dateDesde" prefWidth="140.0" promptText="Desde"/>
         <Label text="-"/>
         <DatePicker fx:id="dateHasta" prefWidth="140.0" promptText="Hasta"/>
-        <Button mnemonicParsing="false" onAction="#limpiarFiltros" text="Limpiar filtros"/>
+        <Button mnemonicParsing="false" onAction="#limpiarFiltros" styleClass="boton-ghost" text="Limpiar filtros"/>
     </HBox>
-    <VBox spacing="10.0"
-          style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;"
-          VBox.vgrow="ALWAYS">
-        <padding>
-            <Insets bottom="16.0" left="20.0" right="20.0" top="16.0"/>
-        </padding>
-        <Label style="-fx-text-fill: #0F766E;" text="Todas las candidaturas">
-            <font>
-                <Font name="System Bold" size="14.0"/>
-            </font>
-        </Label>
+    <VBox spacing="10.0" styleClass="tarjeta" VBox.vgrow="ALWAYS">
+        <Label styleClass="titulo-tarjeta" text="Todas las candidaturas"/>
         <TableView fx:id="tablaCandidaturas" prefHeight="340.0" VBox.vgrow="ALWAYS">
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+            </columnResizePolicy>
             <columns>
                 <TableColumn fx:id="colEmpresa" prefWidth="170.0" text="Empresa"/>
                 <TableColumn fx:id="colTitulo" prefWidth="210.0" text="Título"/>
                 <TableColumn fx:id="colFecha" prefWidth="150.0" text="Fecha de postulación"/>
                 <TableColumn fx:id="colEstado" prefWidth="140.0" text="Estado"/>
                 <TableColumn fx:id="colSalario" prefWidth="110.0" text="Salario"/>
-                <TableColumn fx:id="colAcciones" prefWidth="200.0" sortable="false" text=""/>
+                <TableColumn fx:id="colAcciones" prefWidth="120.0" sortable="false" text=""/>
             </columns>
         </TableView>
-        <HBox alignment="CENTER_LEFT" spacing="12.0" style="-fx-border-color: #E2E8F0; -fx-border-width: 1 0 0 0;">
-            <padding>
-                <Insets bottom="4.0" left="4.0" right="4.0" top="12.0"/>
-            </padding>
-            <Label fx:id="lblResumen" HBox.hgrow="ALWAYS" maxWidth="Infinity" style="-fx-text-fill: #64748B;"/>
+        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="pie-tabla">
+            <Label fx:id="lblResumen" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="texto-secundario"/>
             <Pagination fx:id="paginacion" maxPageIndicatorCount="10"/>
         </HBox>
     </VBox>

@@ -108,7 +108,7 @@ public class DetalleOfertaController implements Initializable {
         lblEstado.setText(oferta.getEstado().toString());
         lblEstado.setStyle("-fx-background-color: " + CeldaEstado.colorFondo(oferta.getEstado()) + ";"
                 + "-fx-text-fill: " + CeldaEstado.colorTexto(oferta.getEstado()) + ";"
-                + "-fx-background-radius: 12; -fx-font-weight: bold; -fx-padding: 4 16;");
+                + "-fx-background-radius: 6; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 4 16;");
         lblFecha.setText(oferta.getFechaPostulacion().toString());
         lblSalario.setText(String.format(Locale.of("es", "ES"), "%,.0f €", oferta.getSalario()));
         lblEnlace.setText(oferta.getEnlace());

@@ -27,18 +27,12 @@
     -color-texto: #222222;
     -color-texto-secundario: #596575;
     -color-texto-sobre-color: #FFFFFF;
-    -color-tinta: #101A20;
     -color-menu: #222222;
     -color-menu-hover: #344A57;
     -color-deshabilitado: #E6EAEE;
     -color-texto-deshabilitado: #8D9BA6;
     -color-foco: #0F766E;
     -color-error: #B42318;
-
-    -color-pendiente: #F5B027;
-    -color-rechazo: #F54927;
-    -color-aceptado: #C7E9E3;
-    -color-aceptado-texto: #134E4A;
 
     -fx-accent: -color-primario;
     -fx-focus-color: -color-foco;
@@ -415,73 +409,27 @@
     -fx-background-insets: 0;
 }
 
-/* Uso: estado de la candidatura. badge en el detalle y combo-estado en la tabla de Candidaturas.
-   La clase estado-... la añaden CeldaEstado y DetalleOfertaController según el estado. */
-.badge,
-.combo-estado {
-    -estado-fondo: -color-superficie-alt;
-    -estado-texto: -color-texto;
-}
-
-.estado-pendiente {
-    -estado-fondo: -color-pendiente;
-    -estado-texto: -color-tinta;
-}
-
-.estado-entrevista {
-    -estado-fondo: -color-primario;
-    -estado-texto: -color-texto-sobre-color;
-}
-
-.estado-rechazado {
-    -estado-fondo: -color-rechazo;
-    -estado-texto: -color-tinta;
-}
-
-.estado-aceptado {
-    -estado-fondo: -color-aceptado;
-    -estado-texto: -color-aceptado-texto;
-}
-
-.badge {
-    -fx-background-color: -estado-fondo;
-    -fx-background-radius: 6;
-    -fx-text-fill: -estado-texto;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-padding: 4 16;
-}
-
-.combo-estado,
-.combo-estado:hover {
-    -fx-background-color: -estado-fondo;
+/* Uso: desplegable de estado de las tablas de Candidaturas y Dashboard (CeldaEstado).
+   El color de fondo y de texto de cada estado lo pone CeldaEstado. */
+.table-cell .combo-box {
     -fx-background-insets: 0;
-    -fx-background-radius: 6;
-    -fx-pref-width: 120;
+    -fx-pref-width: 130;
     -fx-padding: 0;
     -fx-cursor: hand;
 }
 
-.combo-estado:focused {
-    -fx-background-color: -color-foco, -color-superficie, -estado-fondo;
-    -fx-background-insets: -4, -2, 0;
-    -fx-background-radius: 10, 8, 6;
-}
-
-.combo-estado > .list-cell {
+.table-cell .combo-box .list-cell {
     -fx-background-color: transparent;
-    -fx-text-fill: -estado-texto;
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
     -fx-padding: 4 0 4 12;
 }
 
-.combo-estado > .arrow-button {
+.table-cell .combo-box .arrow-button {
     -fx-padding: 0 10 0 4;
 }
 
-.combo-estado > .arrow-button > .arrow {
-    -fx-background-color: -estado-texto;
+.table-cell .combo-box .arrow-button .arrow {
+    -fx-background-color: -fx-mark-color;
 }
 
 /* Uso: todas las tablas de la aplicación. */
@@ -566,6 +514,11 @@
     -fx-max-height: 0;
     -fx-padding: 0;
     -fx-border-color: transparent;
+}
+
+/* Uso: tabla de Contactos en el detalle; cada contacto ocupa tres líneas. */
+.tabla-contactos .table-row-cell {
+    -fx-cell-size: 70;
 }
 
 /* Uso: barras de desplazamiento de tablas y áreas de texto. */

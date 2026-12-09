@@ -1,55 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
 
-<VBox spacing="12.0" prefWidth="620.0" style="-fx-background-color: white;"
+<VBox spacing="12.0" prefWidth="620.0" styleClass="formulario" stylesheets="@../css/mentoria.css"
       xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.example.tracker.presentacion.controllers.FormularioContactoController">
-    <padding>
-        <Insets bottom="24.0" left="24.0" right="24.0" top="20.0"/>
-    </padding>
 
-    <Label style="-fx-text-fill: #0F766E;" text="Nuevo contacto">
-        <font>
-            <Font name="System Bold" size="22.0"/>
-        </font>
-    </Label>
+    <Label styleClass="titulo-modal" text="Nuevo contacto"/>
 
     <VBox spacing="4.0">
-        <Label text="Nombre completo"/>
+        <Label styleClass="etiqueta-campo" text="Nombre completo"/>
         <TextField fx:id="txtNombre" promptText="Ingrese el nombre y apellido del contacto"/>
     </VBox>
     <VBox spacing="4.0">
-        <Label text="Rol"/>
+        <Label styleClass="etiqueta-campo" text="Rol"/>
         <TextField fx:id="txtPuesto" promptText="Ingrese el rol del contacto en la empresa"/>
     </VBox>
     <VBox spacing="4.0">
-        <Label text="Empresa"/>
+        <Label styleClass="etiqueta-campo" text="Empresa"/>
         <ComboBox fx:id="comboEmpresa" maxWidth="Infinity" promptText="Seleccione la empresa"/>
     </VBox>
     <VBox spacing="4.0">
-        <Label text="Correo electrónico"/>
+        <Label styleClass="etiqueta-campo" text="Correo electrónico"/>
         <TextField fx:id="txtEmail" promptText="Ingrese el correo electrónico del contacto"/>
     </VBox>
     <VBox spacing="4.0">
-        <Label text="Teléfono"/>
+        <Label styleClass="etiqueta-campo" text="Teléfono"/>
         <TextField fx:id="txtTelefono" promptText="Ingrese el teléfono del contacto"/>
     </VBox>
     <VBox spacing="4.0">
-        <Label text="Fecha de contacto"/>
+        <Label styleClass="etiqueta-campo" text="Fecha de contacto"/>
         <DatePicker fx:id="dateFecha" maxWidth="Infinity"/>
     </VBox>
 
-    <Label text="Notas"/>
+    <Label styleClass="etiqueta-campo" text="Notas"/>
     <TextArea fx:id="txtNotas" prefRowCount="3" promptText="Ingrese notas relevantes del contacto" wrapText="true"/>
 
     <HBox alignment="CENTER_RIGHT" spacing="12.0">
-        <Button onAction="#cancelar" text="Cancelar"/>
-        <Button onAction="#guardar" text="Agregar contacto"
-                style="-fx-background-color: #0F766E; -fx-text-fill: white; -fx-background-radius: 8;"/>
+        <Button onAction="#cancelar" styleClass="boton-secundario" text="Cancelar"/>
+        <Button onAction="#guardar" styleClass="boton-primario" text="Agregar contacto"/>
     </HBox>
 </VBox>
