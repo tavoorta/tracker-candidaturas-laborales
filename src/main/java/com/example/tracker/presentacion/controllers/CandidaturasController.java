@@ -24,7 +24,6 @@ import javafx.scene.control.TextField;
 import java.net.URL;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
@@ -145,8 +144,7 @@ public class CandidaturasController implements Initializable {
         confirmacion.setContentText("¿Seguro que desea eliminar \"" + oferta.getTitulo()
                 + "\" de " + oferta.getEmpresa().getNombre() + "?");
 
-        Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
             servicio.borrarOferta(oferta);
             cargarEmpresas();
             recargarTabla();

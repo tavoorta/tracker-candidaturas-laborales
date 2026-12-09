@@ -222,6 +222,19 @@ public class ServicioOferta {
     }
 
     /**
+     * Porcentaje de éxito: candidaturas aceptadas sobre el total.
+     *
+     * @return el porcentaje redondeado, o 0 si no hay candidaturas
+     */
+    public int calcularPorcentajeExito() {
+        int total = contarOfertas(null, null);
+        if (total == 0) {
+            return 0;
+        }
+        return Math.round(contarOfertas(Estado.ACEPTADO, null) * 100f / total);
+    }
+
+    /**
      * @param cantidad cuántas candidaturas devolver como máximo
      * @return las últimas candidaturas por fecha de postulación, la más reciente primero
      */

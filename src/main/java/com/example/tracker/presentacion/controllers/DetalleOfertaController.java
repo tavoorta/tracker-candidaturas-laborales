@@ -27,7 +27,6 @@ import javafx.scene.control.TextField;
 
 import java.net.URL;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
@@ -218,8 +217,7 @@ public class DetalleOfertaController implements Initializable {
         confirmacion.setHeaderText(null);
         confirmacion.setContentText(mensaje);
 
-        Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        return respuesta.isPresent() && respuesta.get() == ButtonType.OK;
+        return confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
     private void cargarNotas() {

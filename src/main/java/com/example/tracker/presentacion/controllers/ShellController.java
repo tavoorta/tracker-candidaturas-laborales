@@ -12,7 +12,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 /** Ventana principal: menú lateral y zona central donde se cargan las demás vistas. */
@@ -100,8 +99,7 @@ public class ShellController implements Initializable {
         confirmacion.setHeaderText(null);
         confirmacion.setContentText("¿Seguro que desea salir?");
 
-        Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
             SceneNavigator.navigateToInjection("login-view.fxml", "MentorIA - Iniciar sesión");
         }
     }

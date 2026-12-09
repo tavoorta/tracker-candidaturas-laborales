@@ -130,7 +130,7 @@ public class DashboardController implements Initializable {
     }
 
     private void cargarDatos() {
-        aplicarKpi(lblOfertas, lblTituloOfertas, lblVariacionOfertas, "Ofertas", null);
+        aplicarKpiOfertas();
         aplicarKpi(lblEntrevistas, lblTituloEntrevistas, lblVariacionEntrevistas, "Entrevistas", Estado.ENTREVISTA);
         aplicarKpi(lblPendientes, lblTituloPendientes, lblVariacionPendientes, "Pendientes", Estado.PENDIENTE);
         aplicarKpi(lblRechazos, lblTituloRechazos, lblVariacionRechazos, "Rechazos", Estado.RECHAZADO);
@@ -138,6 +138,16 @@ public class DashboardController implements Initializable {
         tablaProximasEntrevistas.getItems().setAll(servicioEntrevista.listarProximasEntrevistas(FILAS_POR_TABLA));
         tablaActividad.getItems().setAll(servicioActividad.listarActividadesRecientes(FILAS_POR_TABLA));
         tablaUltimasCandidaturas.getItems().setAll(servicioOferta.listarUltimasOfertas(FILAS_POR_TABLA));
+    }
+
+    /** Rellena la tarjeta de ofertas con el total y el porcentaje de éxito (aceptadas sobre el total). */
+    private void aplicarKpiOfertas() {
+        int total = servicioOferta.contarOfertas(null, null);
+        lblOfertas.setText(String.valueOf(total));
+        lblTituloOfertas.setText("Ofertas");
+        lblVariacionOfertas.setText(servicioOferta.calcularPorcentajeExito() + "% de éxito ("
+                + servicioOferta.contarOfertas(Estado.ACEPTADO, null) + " de " + total + " aceptadas)");
+        lblVariacionOfertas.setStyle("-fx-text-fill: #0F766E;");
     }
 
     /** Rellena una tarjeta con el total del estado y su variación respecto a la semana anterior. */

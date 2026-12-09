@@ -19,7 +19,6 @@ import javafx.scene.control.TextField;
 
 import java.net.URL;
 import java.util.List;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
@@ -111,8 +110,7 @@ public class EmpresasController implements Initializable {
                 + " candidaturas con sus entrevistas y notas." : "")
                 + (contactos > 0 ? "\nTambién se eliminarán sus " + contactos + " contactos." : ""));
 
-        Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
             servicio.borrarEmpresa(empresa);
             cargarEmpresas();
         }

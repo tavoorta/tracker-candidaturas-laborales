@@ -126,6 +126,25 @@ class ServicioOfertaTest {
     }
 
     @Test
+    void porcentajeDeExitoSobreElTotal() {
+        simularTransaccion();
+        when(ofertaDAO.findAll()).thenReturn(List.of(
+                crearOferta(1L, "Desarrollador Java", "Indra", Estado.ACEPTADO, 24000),
+                crearOferta(2L, "QA Tester", "Indra", Estado.RECHAZADO, 18000),
+                crearOferta(3L, "Backend Developer", "Accenture", Estado.PENDIENTE, 30000)));
+
+        assertEquals(33, servicio.calcularPorcentajeExito());
+    }
+
+    @Test
+    void porcentajeDeExitoSinCandidaturasEsCero() {
+        simularTransaccion();
+        when(ofertaDAO.findAll()).thenReturn(List.of());
+
+        assertEquals(0, servicio.calcularPorcentajeExito());
+    }
+
+    @Test
     void borrarHaceCommitDeLaTransaccion() {
         simularTransaccion();
         Oferta oferta = crearOferta(1L, "Desarrollador Java", "Indra", Estado.PENDIENTE, 24000);
