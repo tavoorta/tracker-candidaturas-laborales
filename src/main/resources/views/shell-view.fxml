@@ -8,7 +8,7 @@
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane style="-fx-background-color: #222222;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.tracker.presentacion.controllers.ShellController">
+<BorderPane style="-fx-background-color: #222222;" stylesheets="@../css/mentoria.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.tracker.presentacion.controllers.ShellController">
     <left>
         <BorderPane prefWidth="220.0" style="-fx-background-color: #222222;">
             <!-- Parte superior: Logo y opciones centrales -->

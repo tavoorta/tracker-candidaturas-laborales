@@ -1,0 +1,659 @@
+/*
+ * MentorIA - Hoja de estilos
+ * Camila Bustelo, Gustavo Romero
+ *
+ * Se carga en la raíz de cada vista con stylesheets="@../css/mentoria.css".
+ */
+
+/* Colores con nombre y tamaño de letra base de toda la aplicación.
+   Uso: raíz de cada vista (shell, login y formularios); el resto los hereda. */
+.root {
+    -color-primario: #0F766E;
+    -color-primario-hover: #115E59;
+    -color-primario-activo: #134E4A;
+    -color-primario-suave: #E6F5F2;
+    -color-primario-suave-activo: #C7E9E3;
+
+    -color-secundario: #475569;
+    -color-secundario-hover: #334155;
+    -color-secundario-activo: #1E293B;
+
+    -color-fondo: #F5F5F5;
+    -color-superficie: #FFFFFF;
+    -color-superficie-alt: #F1F5F7;
+    -color-fila-hover: #F1F5F7;
+    -color-borde: #D9E0E5;
+    -color-borde-control: #64748B;
+    -color-texto: #222222;
+    -color-texto-secundario: #596575;
+    -color-texto-sobre-color: #FFFFFF;
+    -color-tinta: #101A20;
+    -color-menu: #222222;
+    -color-menu-hover: #344A57;
+    -color-deshabilitado: #E6EAEE;
+    -color-texto-deshabilitado: #8D9BA6;
+    -color-foco: #0F766E;
+    -color-error: #B42318;
+
+    -color-pendiente: #F5B027;
+    -color-rechazo: #F54927;
+    -color-aceptado: #C7E9E3;
+    -color-aceptado-texto: #134E4A;
+
+    -fx-accent: -color-primario;
+    -fx-focus-color: -color-foco;
+    -fx-faint-focus-color: #0F766E22;
+    -fx-default-button: -color-primario;
+    -fx-dark-text-color: -color-texto;
+    -fx-mid-text-color: -color-texto-secundario;
+    -fx-control-inner-background: -color-superficie;
+
+    -fx-font-size: 14px;
+}
+
+/* Uso: título principal de cada pantalla (Dashboard, Candidaturas, Empresas, detalle). */
+.titulo-pagina {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto;
+}
+
+/* Uso: "Iniciar sesión" en el login y nombre de la empresa en el detalle. */
+.subtitulo-pagina {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto;
+}
+
+/* Uso: título de los formularios (oferta, empresa, entrevista y contacto). */
+.titulo-modal {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primario;
+}
+
+/* Uso: título de cada tarjeta ("Todas las empresas", "Próximas entrevistas"...). */
+.titulo-tarjeta {
+    -fx-font-size: 16px;
+    -fx-text-fill: -color-texto-secundario;
+}
+
+/* Uso: encabezados internos del detalle ("Descripción del rol", "Notas", "Contactos"). */
+.titulo-bloque {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto;
+}
+
+/* Uso: etiqueta encima de cada campo en el login y los formularios. */
+.etiqueta-campo {
+    -fx-text-fill: -color-texto;
+}
+
+/* Uso: fecha, salario y enlace en el detalle de la candidatura. */
+.texto-dato {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto;
+}
+
+/* Uso: textos de apoyo, como el resumen "Mostrando 1-5 de 5" bajo las tablas. */
+.texto-secundario {
+    -fx-text-fill: -color-texto-secundario;
+}
+
+/* Uso: "¿Olvidó su contraseña?" en el login. */
+.texto-pequeno {
+    -fx-font-size: 12px;
+}
+
+/* Uso: textos que actúan como enlace en el login. */
+.enlace {
+    -fx-text-fill: -color-primario;
+    -fx-cursor: hand;
+}
+
+/* Uso: "Regístrese" en el login. */
+.negrita {
+    -fx-font-weight: bold;
+}
+
+/* Uso: icono de cerrar sesión en el menú lateral. */
+.clicable {
+    -fx-cursor: hand;
+}
+
+/* Uso: enlace "Volver" en el detalle. */
+.hyperlink,
+.hyperlink:visited {
+    -fx-text-fill: -color-primario;
+    -fx-padding: 0;
+}
+
+/* Uso: menú lateral del shell. */
+.menu-lateral {
+    -fx-background-color: -color-menu;
+}
+
+/* Uso: opciones del menú lateral (Dashboard, Candidaturas, Empresas).
+   item-menu-activo lo añade ShellController a la opción de la pantalla abierta. */
+.item-menu {
+    -fx-text-fill: -color-texto-sobre-color;
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-padding: 12 16;
+    -fx-cursor: hand;
+}
+
+.item-menu:hover {
+    -fx-background-color: -color-menu-hover;
+}
+
+.item-menu.item-menu-activo,
+.item-menu.item-menu-activo:hover {
+    -fx-background-color: -color-primario;
+    -fx-font-weight: bold;
+}
+
+/* Uso: barra superior del shell (buscador, notificaciones y usuario). */
+.barra-superior {
+    -fx-background-color: -color-superficie;
+    -fx-border-color: transparent transparent -color-borde transparent;
+}
+
+/* Uso: fondo de la zona de contenido del shell y del login. */
+.fondo-app {
+    -fx-background-color: -color-fondo;
+}
+
+/* Uso: iniciales del usuario en la barra superior. */
+.avatar {
+    -fx-background-color: -color-primario;
+    -fx-background-radius: 18;
+    -fx-text-fill: -color-texto-sobre-color;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* Uso: nombre y rol del usuario en la barra superior. */
+.nombre-usuario {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.rol-usuario {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-texto-secundario;
+}
+
+/* Uso: mensaje "¿Cómo puedo ayudarle hoy?" del asistente. */
+.burbuja-chat {
+    -fx-background-color: -color-superficie;
+    -fx-background-radius: 20;
+    -fx-padding: 10 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 8, 0, 0, 2);
+}
+
+/* Uso: contenedores blancos de KPI, listados, detalle y login. */
+.tarjeta {
+    -fx-background-color: -color-superficie;
+    -fx-background-radius: 15;
+    -fx-border-color: -color-borde;
+    -fx-border-radius: 15;
+    -fx-padding: 16 20;
+}
+
+.tarjeta-login {
+    -fx-padding: 32;
+}
+
+/* Uso: raíz de los formularios modales. */
+.formulario {
+    -fx-background-color: -color-superficie;
+    -fx-padding: 20 24 24 24;
+}
+
+/* Uso: fila con el resumen y la paginación bajo las tablas de Candidaturas y Empresas. */
+.pie-tabla {
+    -fx-border-color: -color-borde transparent transparent transparent;
+    -fx-padding: 12 4 4 4;
+}
+
+/* Uso: indicadores del Dashboard. variacion-sube y variacion-baja las añade DashboardController. */
+.kpi-valor {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-texto;
+}
+
+.kpi-variacion {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-texto-secundario;
+}
+
+.kpi-variacion.variacion-sube {
+    -fx-text-fill: -color-primario;
+}
+
+.kpi-variacion.variacion-baja {
+    -fx-text-fill: -color-error;
+}
+
+/* Uso: botones de acción de todas las vistas.
+   boton-primario: Guardar, Nueva empresa, Cargar candidatura, Iniciar sesión.
+   boton-secundario: Cancelar. boton-ghost: Limpiar filtros, Modo oscuro. */
+.boton-primario,
+.boton-secundario,
+.boton-ghost {
+    -boton-fondo: -boton-normal;
+    -fx-background-color: -boton-fondo;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-text-fill: -boton-texto;
+    -fx-font-weight: bold;
+    -fx-padding: 6 14;
+    -fx-min-height: 32;
+    -fx-cursor: hand;
+}
+
+.boton-primario:hover,
+.boton-secundario:hover,
+.boton-ghost:hover {
+    -boton-fondo: -boton-hover;
+}
+
+.boton-primario:pressed,
+.boton-secundario:pressed,
+.boton-ghost:pressed {
+    -boton-fondo: -boton-activo;
+}
+
+.boton-primario:focused,
+.boton-secundario:focused,
+.boton-ghost:focused {
+    -fx-background-color: -color-foco, -color-superficie, -boton-fondo;
+    -fx-background-insets: -4, -2, 0;
+    -fx-background-radius: 10, 8, 6;
+}
+
+.boton-primario:disabled,
+.boton-secundario:disabled,
+.boton-ghost:disabled {
+    -boton-fondo: -color-deshabilitado;
+    -boton-texto: -color-texto-deshabilitado;
+    -fx-opacity: 1;
+}
+
+.boton-primario {
+    -boton-normal: -color-primario;
+    -boton-hover: -color-primario-hover;
+    -boton-activo: -color-primario-activo;
+    -boton-texto: -color-texto-sobre-color;
+}
+
+.boton-secundario {
+    -boton-normal: -color-secundario;
+    -boton-hover: -color-secundario-hover;
+    -boton-activo: -color-secundario-activo;
+    -boton-texto: -color-texto-sobre-color;
+}
+
+.boton-ghost {
+    -boton-normal: transparent;
+    -boton-hover: -color-primario-suave;
+    -boton-activo: -color-primario-suave-activo;
+    -boton-texto: -color-primario;
+}
+
+/* Uso: botones con icono de las tablas (CeldaAcciones) y botones "+" del detalle. */
+.boton-icono {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-padding: 6;
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-text-fill: -color-primario;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.boton-icono:hover {
+    -fx-background-color: -color-primario-suave;
+}
+
+.boton-icono:pressed {
+    -fx-background-color: -color-primario-suave-activo;
+}
+
+.boton-icono:focused {
+    -fx-background-color: -color-foco, -color-superficie;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 8, 6;
+}
+
+/* Uso: campos de texto, áreas de texto, desplegables y selectores de fecha de todas las vistas. */
+.text-field,
+.text-area,
+.combo-box-base {
+    -campo-borde: -color-borde-control;
+    -fx-background-color: -campo-borde, -color-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+}
+
+.text-field,
+.text-area {
+    -fx-text-fill: -color-texto;
+    -fx-prompt-text-fill: -color-texto-secundario;
+    -fx-highlight-fill: -color-primario-suave-activo;
+    -fx-highlight-text-fill: -color-texto;
+}
+
+.text-field {
+    -fx-padding: 8 12;
+}
+
+.text-field:hover,
+.text-area:hover,
+.combo-box-base:hover {
+    -campo-borde: -color-secundario;
+}
+
+.text-field:focused,
+.text-area:focused,
+.combo-box-base:focused {
+    -campo-borde: -color-primario;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 8, 6;
+}
+
+.text-field:disabled,
+.text-area:disabled,
+.combo-box-base:disabled {
+    -fx-opacity: 1;
+    -campo-borde: -color-borde;
+    -fx-background-color: -campo-borde, -color-deshabilitado;
+    -fx-text-fill: -color-texto-deshabilitado;
+}
+
+.text-field:readonly,
+.text-area:readonly {
+    -fx-background-color: -campo-borde, -color-superficie-alt;
+}
+
+.text-area {
+    -fx-padding: 2;
+}
+
+.text-area .content {
+    -fx-background-color: transparent;
+    -fx-padding: 6 10;
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.combo-box > .list-cell {
+    -fx-padding: 8 12;
+    -fx-text-fill: -color-texto;
+}
+
+.combo-box-base > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 12 0 8;
+}
+
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: -color-texto-secundario;
+}
+
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+/* Uso: estado de la candidatura. badge en el detalle y combo-estado en la tabla de Candidaturas.
+   La clase estado-... la añaden CeldaEstado y DetalleOfertaController según el estado. */
+.badge,
+.combo-estado {
+    -estado-fondo: -color-superficie-alt;
+    -estado-texto: -color-texto;
+}
+
+.estado-pendiente {
+    -estado-fondo: -color-pendiente;
+    -estado-texto: -color-tinta;
+}
+
+.estado-entrevista {
+    -estado-fondo: -color-primario;
+    -estado-texto: -color-texto-sobre-color;
+}
+
+.estado-rechazado {
+    -estado-fondo: -color-rechazo;
+    -estado-texto: -color-tinta;
+}
+
+.estado-aceptado {
+    -estado-fondo: -color-aceptado;
+    -estado-texto: -color-aceptado-texto;
+}
+
+.badge {
+    -fx-background-color: -estado-fondo;
+    -fx-background-radius: 6;
+    -fx-text-fill: -estado-texto;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 16;
+}
+
+.combo-estado,
+.combo-estado:hover {
+    -fx-background-color: -estado-fondo;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-pref-width: 120;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.combo-estado:focused {
+    -fx-background-color: -color-foco, -color-superficie, -estado-fondo;
+    -fx-background-insets: -4, -2, 0;
+    -fx-background-radius: 10, 8, 6;
+}
+
+.combo-estado > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -estado-texto;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 0 4 12;
+}
+
+.combo-estado > .arrow-button {
+    -fx-padding: 0 10 0 4;
+}
+
+.combo-estado > .arrow-button > .arrow {
+    -fx-background-color: -estado-texto;
+}
+
+/* Uso: todas las tablas de la aplicación. */
+.table-view,
+.table-view:focused {
+    -fx-background-color: -color-borde, -color-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 1;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -color-superficie-alt;
+    -fx-background-radius: 11 11 0 0;
+    -fx-border-color: transparent transparent -color-borde transparent;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 40;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -color-texto;
+    -fx-font-weight: normal;
+    -fx-alignment: center-left;
+    -fx-padding: 0 12;
+}
+
+.table-view .column-header .arrow {
+    -fx-background-color: -color-texto-secundario;
+}
+
+.table-row-cell {
+    -fx-background: -color-superficie;
+    -fx-background-color: -color-borde, -fx-background;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-cell-size: 44;
+}
+
+.table-row-cell:odd {
+    -fx-background: -color-superficie;
+}
+
+.table-row-cell:filled:hover {
+    -fx-background: -color-fila-hover;
+}
+
+.table-row-cell:filled:selected {
+    -fx-background: -color-primario-suave;
+}
+
+.table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: -color-texto;
+}
+
+.table-row-cell:empty {
+    -fx-background-color: transparent;
+}
+
+.table-view .table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 0 12;
+    -fx-alignment: center-left;
+}
+
+/* Uso: botones de CeldaAcciones, centrados en la fila. */
+.table-cell HBox {
+    -fx-alignment: center-left;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -color-texto-secundario;
+}
+
+/* Uso: tablas sin cabecera (Actividad reciente en el Dashboard y Contactos en el detalle). */
+.tabla-sin-cabecera .column-header-background {
+    -fx-pref-height: 0;
+    -fx-min-height: 0;
+    -fx-max-height: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+
+/* Uso: barras de desplazamiento de tablas y áreas de texto. */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: -color-borde;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar > .increment-button,
+.scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+}
+
+/* Uso: paginación de Candidaturas y Empresas. */
+.pagination {
+    -fx-page-information-visible: false;
+}
+
+.pagination > .pagination-control {
+    -fx-background-color: transparent;
+}
+
+.pagination > .pagination-control > .control-box > .number-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-text-fill: -color-texto;
+    -fx-padding: 4 10;
+    -fx-cursor: hand;
+}
+
+.pagination > .pagination-control > .control-box > .number-button:hover {
+    -fx-background-color: -color-primario-suave;
+}
+
+.pagination > .pagination-control > .control-box > .number-button:selected {
+    -fx-background-color: -color-borde, -color-superficie;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-font-weight: bold;
+}
+
+.pagination > .pagination-control > .control-box > .left-arrow-button,
+.pagination > .pagination-control > .control-box > .right-arrow-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.pagination > .pagination-control > .control-box > .left-arrow-button > .left-arrow,
+.pagination > .pagination-control > .control-box > .right-arrow-button > .right-arrow {
+    -fx-background-color: -color-texto-secundario;
+}
+
+/* Uso: "Historial de entrevistas" en el detalle. */
+.tarjeta-desplegable {
+    -fx-text-fill: -color-texto;
+    -fx-font-weight: bold;
+}
+
+.tarjeta-desplegable > .title {
+    -fx-background-color: -color-superficie;
+    -fx-background-insets: 0;
+    -fx-background-radius: 15 15 0 0;
+    -fx-border-color: -color-borde;
+    -fx-border-width: 1 1 0 1;
+    -fx-border-radius: 15 15 0 0;
+    -fx-padding: 14 20;
+}
+
+.tarjeta-desplegable:collapsed > .title {
+    -fx-background-radius: 15;
+    -fx-border-width: 1;
+    -fx-border-radius: 15;
+}
+
+.tarjeta-desplegable > .title > .arrow-button > .arrow {
+    -fx-background-color: -color-primario;
+}
+
+.tarjeta-desplegable > .content {
+    -fx-font-weight: normal;
+    -fx-background-color: -color-superficie;
+    -fx-background-radius: 0 0 15 15;
+    -fx-border-color: -color-borde;
+    -fx-border-width: 0 1 1 1;
+    -fx-border-radius: 0 0 15 15;
+}
